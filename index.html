@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10151f" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex,nofollow">
+<title>Vienna Trip Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: a transit-line timeline. Each day is a "line" (U1, U2 ... like Wiener Linien signage);
+   stops are stations on a vertical line, walks/rides are the track between them. */
+:root{
+  --bg:#f2f4f7; --surface:#ffffff; --surface-2:#e8ecf2; --fg:#141a24; --muted:#5b6575;
+  --rule:#d5dbe4; --accent:#d4001a; --accent-fg:#ffffff; --good:#1f7a3f; --warn:#9a5b00;
+  --font-display:"Assistant",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-body:"Assistant",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --line:#d4001a; color-scheme:light;
+  --c-museum:#7d68b8; --c-sight:#4f7fd6; --c-market:#3f8f3a; --c-food:#c77a2a; --c-fun:#c94b5a;
+  --c-transport:#7468a8; --c-rest:#8a919c; --c-arrive:#4c88b8; --c-israel:#8a2be2; --c-flight:#5b4597; --c-other:#8a919c;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151f; --surface:#182030; --surface-2:#212b3d; --fg:#e9edf4; --muted:#9aa5b8; --rule:#2c374b;
+  --accent:#ff4d5e; --accent-fg:#10151f; --good:#5fcf86; --warn:#f0b35a; color-scheme:dark;
+  --c-museum:#a996e6; --c-sight:#86a9f0; --c-market:#79c36f; --c-food:#eba45e; --c-fun:#f08490;
+  --c-transport:#a69be0; --c-rest:#9aa3b0; --c-arrive:#86b8e0; --c-israel:#b47cf5; --c-flight:#9b87e0; --c-other:#9aa3b0;
+}}
+:root[data-theme="dark"]{
+  --bg:#10151f; --surface:#182030; --surface-2:#212b3d; --fg:#e9edf4; --muted:#9aa5b8; --rule:#2c374b;
+  --accent:#ff4d5e; --accent-fg:#10151f; --good:#5fcf86; --warn:#f0b35a; color-scheme:dark;
+  --c-museum:#a996e6; --c-sight:#86a9f0; --c-market:#79c36f; --c-food:#eba45e; --c-fun:#f08490;
+  --c-transport:#a69be0; --c-rest:#9aa3b0; --c-arrive:#86b8e0; --c-israel:#b47cf5; --c-flight:#9b87e0; --c-other:#9aa3b0;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--font-body);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:20}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--surface);border-bottom:1px solid var(--rule)}
+.hbar{display:flex;align-items:center;gap:12px;padding-block:10px 8px}
+.brand{display:flex;flex-direction:column;min-width:0;flex:1}
+.brand h1{margin:0;font:700 1.55rem/1 var(--font-display);letter-spacing:.01em;text-transform:uppercase}
+.brand small{color:var(--muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.sync-dot.ok{background:var(--good)} .sync-dot.stale{background:var(--warn)}
+.iconbtn{border:1px solid var(--rule);background:var(--surface-2);border-radius:10px;height:40px;min-width:40px;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:.85rem}
+.iconbtn svg{width:18px;height:18px}
+.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.views{display:flex;gap:6px;padding-block:0 10px}
+.views button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;background:transparent;border-bottom:3px solid transparent;padding:6px 2px 7px;font:600 clamp(.82rem,3.6vw,1.05rem)/1 var(--font-display);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);cursor:pointer}
+.views button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+
+/* day strip */
+.days{display:flex;gap:8px;overflow-x:auto;padding-block:12px;scrollbar-width:none;scroll-snap-type:x proximity}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;scroll-snap-align:start;display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--surface);border-radius:12px;padding:6px 12px 6px 6px;cursor:pointer;text-align:left}
+.day[aria-selected="true"]{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg) inset}
+.badge{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:7px;background:var(--line);color:#fff;font:700 1.05rem/1 var(--font-display);letter-spacing:.02em;padding:0 5px}
+.day .dl{display:flex;flex-direction:column;line-height:1.1}
+.day .dl b{font:600 1.05rem/1.1 var(--font-display);text-transform:uppercase;letter-spacing:.03em}
+.day .dl span{font-size:.78rem;color:var(--muted)}
+.day.today .dl span{color:var(--accent);font-weight:700}
+.day.over{opacity:.5;filter:grayscale(1)}
+.day.over[aria-selected="true"]{opacity:.8}
+
+/* banners */
+.notice{border:1px solid var(--rule);background:var(--surface);border-radius:14px;padding:12px 14px;margin-block:4px 12px;font-size:.92rem}
+.notice.warn{border-color:var(--warn)}
+.notice b{font-weight:700}
+.now{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;border-radius:14px;padding:12px 14px;margin-block:4px 14px;background:var(--surface);border:2px solid var(--line)}
+.now .lbl{font:700 .8rem/1 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.now .val{font-weight:700;min-width:0}
+.now .val span{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* timeline */
+.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:4px 10px}
+.dayhead h2{margin:0;font:700 1.9rem/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.dayhead p{margin:0;color:var(--muted);font-size:.85rem;text-align:right;white-space:nowrap}
+.tl{list-style:none;margin:0;padding:0 0 40px;position:relative}
+.tl::before{content:"";position:absolute;left:73px;top:10px;bottom:48px;width:6px;border-radius:3px;background:var(--line)}
+.st{position:relative;display:grid;grid-template-columns:60px 1fr;gap:0 26px;padding-block:6px}
+.st .t{font:600 1.1rem/1.25 var(--font-display);font-variant-numeric:tabular-nums;text-align:right;padding-top:9px}
+.st .t small{display:block;font:500 .82rem/1.2 var(--font-display);color:var(--muted)}
+.st .dot{position:absolute;left:66px;top:15px;width:20px;height:20px;border-radius:50%;background:var(--surface);border:5px solid var(--line);z-index:1}
+.st.past .card{filter:grayscale(1);opacity:.55}
+.st.past .t{opacity:.5}
+.st.past .dot{border-color:var(--rule)}
+.exp{font:700 .7rem/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:3px 7px}
+.st.current .dot{background:var(--line);box-shadow:0 0 0 6px color-mix(in srgb,var(--line) 25%,transparent)}
+.card{min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.card>button{all:unset;box-sizing:border-box;display:block;width:100%;padding:10px 12px;cursor:pointer}
+.card>button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:14px}
+.ttl{font-weight:700;font-size:1.02rem;line-height:1.3;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:4px;font-size:.8rem;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 .78rem/1 var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--cat)}
+.chip::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--cat)}
+.body{padding:0 12px 12px;display:grid;gap:10px;font-size:.93rem}
+.body p{margin:0;overflow-wrap:anywhere}
+.body .k{display:block;font:600 .74rem/1.2 var(--font-display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border-radius:10px;padding:9px 12px;font-weight:700;font-size:.9rem;background:var(--line);color:#fff;border:0}
+.btn.ghost{background:var(--surface-2);color:var(--fg)}
+.btn svg{width:17px;height:17px;flex-shrink:0}
+/* legs (walks / rides) sit on the line itself */
+.leg{position:relative;display:grid;grid-template-columns:60px 1fr;gap:0 26px;padding-block:2px;font-size:.88rem}
+.leg .t{font:500 .88rem/1.2 var(--font-display);color:var(--muted);text-align:right;padding-top:9px;font-variant-numeric:tabular-nums}
+.leg .lg{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;min-width:0;padding:8px 0 8px 16px;color:var(--muted)}
+.leg .lg b{color:var(--fg);font-weight:700;overflow-wrap:anywhere}
+.leg .ico{position:absolute;left:62px;top:9px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);z-index:1}
+.leg .ico svg{width:15px;height:15px}
+.leg a{color:var(--fg);font-weight:700;white-space:nowrap}
+.leg.past{opacity:.45;filter:grayscale(1)}
+.conn{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);padding:0 12px 10px}
+.conn svg{width:14px;height:14px}
+.muted-row .card{background:transparent;border-style:dashed}
+.empty{padding:40px 0;color:var(--muted);text-align:center}
+
+/* bookings */
+.bk h2{margin:16px 0 8px;font:700 1.9rem/1 var(--font-display);text-transform:uppercase}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;margin-block:6px 16px}
+.progress i{display:block;height:100%;background:var(--good);border-radius:5px}
+.grp{margin-block:18px 8px;font:700 .85rem/1 var(--font-display);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.bitem{display:grid;grid-template-columns:28px 1fr;gap:10px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px;margin-bottom:8px}
+.bitem.done{opacity:.6}
+.bitem.done .ttl{text-decoration:line-through}
+.check{width:24px;height:24px;border-radius:7px;border:2px solid var(--rule);display:grid;place-items:center;margin-top:1px}
+.bitem.done .check{background:var(--good);border-color:var(--good);color:var(--surface)}
+.check svg{width:16px;height:16px}
+button.check{background:none;padding:0;cursor:pointer;color:inherit;font:inherit;position:relative}
+button.check::before{content:"";position:absolute;inset:-10px}
+button.check:focus-visible{outline:3px solid var(--accent,#2b6cb0);outline-offset:2px}
+button.check.pending{opacity:.5;cursor:progress}
+.bitem.done button.check{background:var(--good);border-color:var(--good);color:var(--surface)}
+.berr{margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid #c0392b;color:#c0392b;font-size:.9rem}
+.bitem .meta{font-size:.84rem}
+.bitem p{margin:6px 0 0;font-size:.9rem}
+.bitem a{font-weight:700}
+.grp .n{float:right;letter-spacing:.06em}
+.qty{display:inline-flex;gap:4px;align-items:center;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--fg);font-weight:600}
+.pk-tools{display:flex;justify-content:flex-end;margin-top:-6px}
+.pk-tools button{border:1px solid var(--rule);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font:600 .85rem/1 var(--font-display);cursor:pointer}
+.pk-tools button[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+/* quests */
+.qscore{display:flex;align-items:baseline;gap:10px;margin:2px 0 4px}
+.qscore b{font:800 2.2rem/1 var(--font-display);color:var(--accent)}
+.qscore span{color:var(--muted);font-size:.9rem}
+.qday{display:flex;align-items:center;gap:8px}
+.qday .today{font:700 .7rem/1 var(--font-display);letter-spacing:.1em;padding:3px 7px;border-radius:999px;background:var(--accent);color:var(--accent-fg)}
+.qday .clear{font:700 .7rem/1 var(--font-display);letter-spacing:.1em;padding:3px 7px;border-radius:999px;background:var(--good);color:var(--surface)}
+.pts{font:800 .8rem/1 var(--font-display);color:var(--accent);white-space:nowrap}
+.bitem details{margin-top:6px;font-size:.88rem}
+.bitem summary{cursor:pointer;color:var(--muted);font-weight:600}
+/* phrases */
+.ph{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.ph .play{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;cursor:pointer;grid-row:span 2}
+.ph .play svg{width:20px;height:20px}
+.ph .play.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+.ph .de{font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
+.ph .say{font:600 .95rem/1.3 var(--font-display);color:var(--accent);letter-spacing:.02em}
+.ph .say b{font-weight:800}
+.ph .mean{grid-column:2;font-size:.86rem;color:var(--muted)}
+.ph-note{font-size:.88rem;color:var(--muted);margin:4px 0 10px}
+footer{color:var(--muted);font-size:.8rem;padding-block:8px 40px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hbar">
+      <div class="brand">
+        <h1>Wien &middot; Salzburg</h1>
+        <small id="sub">25 Nov &ndash; 1 Dec 2026</small>
+      </div>
+      <div class="sync">
+        <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+        <button class="iconbtn" id="refresh" type="button" aria-label="Reload from the sheet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="views" role="tablist">
+      <button role="tab" id="tabDays" aria-selected="true" type="button">Itinerary</button>
+      <button role="tab" id="tabBook" aria-selected="false" type="button">To book</button>
+      <button role="tab" id="tabPack" aria-selected="false" type="button" hidden>Packing</button>
+      <button role="tab" id="tabQuest" aria-selected="false" type="button">Quests</button>
+      <button role="tab" id="tabPhr" aria-selected="false" type="button">Phrases</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="status"></div>
+  <section id="viewDays">
+    <nav class="days" id="days" aria-label="Days"></nav>
+    <div id="nowbox"></div>
+    <div id="dayview"></div>
+  </section>
+  <section id="viewBook" class="bk" hidden></section>
+  <section id="viewPack" class="bk" hidden></section>
+  <section id="viewQuest" class="bk" hidden></section>
+  <section id="viewPhr" class="bk" hidden lang="en"></section>
+  <footer id="foot"></footer>
+</main>
+
+<script>
+/* ======================= SETTINGS – edit these two lines ======================= */
+const CONFIG = {
+  SHEET_ID: "16wEfhTaU8yRq5if45zqaGMs3QZ_rW0LKf09371T9dqM",
+  API_KEY:  "AIzaSyDi_oD0HsiTqUsUq00Vf_aURxjLnI83tl4",
+  // Apps Script web app URL (ends in /exec) that lets the To book checkboxes write back to the sheet.
+  // Leave empty to keep the boxes view-only.
+  WRITE_URL: "https://script.google.com/macros/s/AKfycbzOqTWmR9sIrcOrQ6AMUoDVYxbjJzLLd23CWeC_tdMwlOap1XNKh1rlZO5RkULV4-o4/exec",
+  TABS: { plan: "Vienna plan v3", info: "Explanations", book: "Book in advance", pack: "Packing", quest: "Quests" },
+  TIMEZONE: "Europe/Vienna",
+  YEAR: 2026,
+};
+/* ============================================================================== */
+
+// Snapshot of the sheet baked in at build time: used only if the sheet can't be reached
+// and this phone has never loaded it before.
+const SNAPSHOT = {"sheets":[{"properties":{"title":"Vienna plan v3"},"merges":[{"startRowIndex":2,"endRowIndex":3,"startColumnIndex":1,"endColumnIndex":9},{"startRowIndex":3,"endRowIndex":47,"startColumnIndex":1,"endColumnIndex":2},{"startRowIndex":47,"endRowIndex":59,"startColumnIndex":1,"endColumnIndex":2},{"startRowIndex":59,"endRowIndex":63,"startColumnIndex":1,"endColumnIndex":2},{"startRowIndex":63,"endRowIndex":68,"startColumnIndex":1,"endColumnIndex":2},{"startRowIndex":68,"endRowIndex":71,"startColumnIndex":1,"endColumnIndex":2},{"startRowIndex":71,"endRowIndex":75,"startColumnIndex":1,"endColumnIndex":2},{"startRowIndex":83,"endRowIndex":87,"startColumnIndex":1,"endColumnIndex":2},{"startRowIndex":3,"endRowIndex":11,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":15,"endRowIndex":18,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":19,"endRowIndex":22,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":23,"endRowIndex":28,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":29,"endRowIndex":32,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":32,"endRowIndex":35,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":35,"endRowIndex":41,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":42,"endRowIndex":46,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":48,"endRowIndex":51,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":52,"endRowIndex":60,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":61,"endRowIndex":71,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":71,"endRowIndex":73,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":83,"endRowIndex":87,"startColumnIndex":2,"endColumnIndex":3},{"startRowIndex":3,"endRowIndex":11,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":19,"endRowIndex":22,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":23,"endRowIndex":34,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":35,"endRowIndex":38,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":39,"endRowIndex":43,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":43,"endRowIndex":45,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":45,"endRowIndex":50,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":50,"endRowIndex":54,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":54,"endRowIndex":56,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":56,"endRowIndex":70,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":70,"endRowIndex":72,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":83,"endRowIndex":87,"startColumnIndex":3,"endColumnIndex":4},{"startRowIndex":3,"endRowIndex":11,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":17,"endRowIndex":21,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":21,"endRowIndex":24,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":24,"endRowIndex":26,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":26,"endRowIndex":32,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":32,"endRowIndex":36,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":36,"endRowIndex":38,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":38,"endRowIndex":41,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":41,"endRowIndex":44,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":45,"endRowIndex":48,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":48,"endRowIndex":51,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":51,"endRowIndex":53,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":53,"endRowIndex":57,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":58,"endRowIndex":63,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":63,"endRowIndex":66,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":66,"endRowIndex":72,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":83,"endRowIndex":87,"startColumnIndex":4,"endColumnIndex":5},{"startRowIndex":3,"endRowIndex":5,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":5,"endRowIndex":7,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":7,"endRowIndex":9,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":9,"endRowIndex":19,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":19,"endRowIndex":21,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":22,"endRowIndex":27,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":27,"endRowIndex":30,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":30,"endRowIndex":34,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":35,"endRowIndex":42,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":43,"endRowIndex":47,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":48,"endRowIndex":50,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":50,"endRowIndex":56,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":56,"endRowIndex":58,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":59,"endRowIndex":69,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":69,"endRowIndex":71,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":83,"endRowIndex":87,"startColumnIndex":5,"endColumnIndex":6},{"startRowIndex":3,"endRowIndex":11,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":15,"endRowIndex":17,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":17,"endRowIndex":19,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":19,"endRowIndex":25,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":25,"endRowIndex":27,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":27,"endRowIndex":30,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":30,"endRowIndex":32,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":32,"endRowIndex":37,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":37,"endRowIndex":40,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":40,"endRowIndex":42,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":43,"endRowIndex":46,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":47,"endRowIndex":59,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":60,"endRowIndex":65,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":65,"endRowIndex":67,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":83,"endRowIndex":87,"startColumnIndex":6,"endColumnIndex":7},{"startRowIndex":3,"endRowIndex":11,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":15,"endRowIndex":19,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":21,"endRowIndex":25,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":27,"endRowIndex":33,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":33,"endRowIndex":37,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":37,"endRowIndex":42,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":42,"endRowIndex":45,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":47,"endRowIndex":59,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":59,"endRowIndex":63,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":63,"endRowIndex":87,"startColumnIndex":7,"endColumnIndex":8},{"startRowIndex":3,"endRowIndex":11,"startColumnIndex":8,"endColumnIndex":9}],"data":[{"rowData":[{"values":[{},{"formattedValue":"25-Nov"},{"formattedValue":"26-Nov"},{"formattedValue":"27-Nov"},{"formattedValue":"28-Nov"},{"formattedValue":"29-Nov"},{"formattedValue":"30-Nov"},{"formattedValue":"1-Dec"},{"formattedValue":"2-Dec"}]},{"values":[{},{"formattedValue":"Wednesday"},{"formattedValue":"Thursday"},{"formattedValue":"Friday"},{"formattedValue":"Saturday"},{"formattedValue":"Sunday"},{"formattedValue":"Monday"},{"formattedValue":"Tuesday"},{"formattedValue":"Wednesday"}]},{"values":[{"formattedValue":"Hotel:"},{"formattedValue":"Drei Kronen Hotel Wien City\n(Schleifmühlgasse 25, 04. Wieden, 1040 Vienna, Austria)","effectiveFormat":{"backgroundColor":{"red":0.8,"green":0.8,"blue":0.8}}},{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"5:00"},{"formattedValue":"לא חול","effectiveFormat":{"backgroundColor":{"red":0.6,"green":0.0,"blue":1.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":0.7176470588235294,"green":0.7176470588235294,"blue":0.7176470588235294}}}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{"formattedValue":"Wake up ⏰","effectiveFormat":{"backgroundColor":{"red":0.9372549019607843,"green":0.9372549019607843,"blue":0.9372549019607843}}},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"6:00"},{},{},{},{},{"formattedValue":"To Wien Hbf 🚇","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Wien%20Hauptbahnhof&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Wien%20Hauptbahnhof&travelmode=transit\",\"To Wien Hbf 🚇\")"},"note":"06:00-06:30\nTransit from Hotel (Drei Kronen): ~15 min\nU1 Karlsplatz -> Hauptbahnhof"},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{"formattedValue":"Train Wien Hbf -> Salzburg 🚆","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Wien%20Hauptbahnhof&destination=Salzburg%20Hauptbahnhof&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Wien%20Hauptbahnhof&destination=Salzburg%20Hauptbahnhof&travelmode=transit\",\"Train Wien Hbf -> Salzburg 🚆\")"},"note":"06:30-09:00\nTransit from Wien Hauptbahnhof: ~142 min\nRailjet Xpress, fastest 2h22\n\nDirect train ~06:30; exact time per the timetable."},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"7:00"},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"8:00"},{},{"formattedValue":"Breakfast & leave hotel ☕","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}}},{},{},{},{"formattedValue":"Breakfast ☕","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}}},{"formattedValue":"Breakfast, pack & check-out 🧳","effectiveFormat":{"backgroundColor":{"red":0.9372549019607843,"green":0.9372549019607843,"blue":0.9372549019607843}},"note":"08:00-09:00\n\nLeave luggage at the hotel."},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Breakfast at Café Sperl ☕","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Caf%C3%A9%20Sperl%2C%20Gumpendorfer%20Stra%C3%9Fe%2011%2C%201060%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Caf%C3%A9%20Sperl%2C%20Gumpendorfer%20Stra%C3%9Fe%2011%2C%201060%20Wien&travelmode=walking\",\"Breakfast at Café Sperl ☕\")"},"note":"08:30-09:30\nWalk from Hotel (Drei Kronen): ~12 min\nAcross Naschmarkt\n\nAuthentic 1880 coffeehouse (opens 07:00)."},{},{"formattedValue":"To Schönbrunn 🚇","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Schloss%20Sch%C3%B6nbrunn%2C%20Sch%C3%B6nbrunner%20Schlo%C3%9Fstra%C3%9Fe%2047%2C%201130%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Schloss%20Sch%C3%B6nbrunn%2C%20Sch%C3%B6nbrunner%20Schlo%C3%9Fstra%C3%9Fe%2047%2C%201130%20Wien&travelmode=transit\",\"To Schönbrunn 🚇\")"},"note":"08:30-09:00\nTransit from Hotel (Drei Kronen): ~20 min\nU4 Kettenbrückengasse -> Schönbrunn"},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"9:00"},{},{"formattedValue":"Stephansdom – tower only 🗼","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Stephansdom%2C%20Stephansplatz%203%2C%201010%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Stephansdom%2C%20Stephansplatz%203%2C%201010%20Wien&travelmode=transit\",\"Stephansdom – tower only 🗼\")"},"note":"09:00-09:45\nTransit from Hotel (Drei Kronen): ~15 min (walk 22)\nU1 Karlsplatz -> Stephansplatz\n\nTower only, no catacombs. South tower = 343 steps (09:00-19:00); North tower = elevator to the Pummerin bell (09:00-20:30)."},{"formattedValue":"Breakfast ☕","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}}},{},{"formattedValue":"Mirabell Gardens 🌿","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Salzburg%20Hauptbahnhof&destination=Mirabellgarten%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Salzburg%20Hauptbahnhof&destination=Mirabellgarten%2C%205020%20Salzburg&travelmode=walking\",\"Mirabell Gardens 🌿\")"},"note":"09:00-09:30\nWalk from Salzburg Hauptbahnhof: ~15 min\nOr bus ~8"},{"formattedValue":"Schönbrunn Palace 👑","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"note":"09:00-10:30\n\nTime-slot ticket ~09:00 (first slots, fewer crowds)."},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Naschmarkt 🥙","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Caf%C3%A9%20Sperl%2C%20Gumpendorfer%20Stra%C3%9Fe%2011%2C%201060%20Wien&destination=Naschmarkt%2C%201060%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Caf%C3%A9%20Sperl%2C%20Gumpendorfer%20Stra%C3%9Fe%2011%2C%201060%20Wien&destination=Naschmarkt%2C%201060%20Wien&travelmode=walking\",\"Naschmarkt 🥙\")"},"note":"09:30-10:15\nWalk from Café Sperl: ~5 min\n\nMorning stroll through the market."},{"formattedValue":"Walk to the river & Old Town 🌉","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Mirabellgarten%2C%205020%20Salzburg&destination=Makartsteg%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Mirabellgarten%2C%205020%20Salzburg&destination=Makartsteg%2C%205020%20Salzburg&travelmode=walking\",\"Walk to the river & Old Town 🌉\")"},"note":"09:30-09:45\nWalk from Mirabell Gardens: ~6 min\n\nCross the Salzach on the Makartsteg."},{},{"formattedValue":"Café Landtmann ☕","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Caf%C3%A9%20Landtmann%2C%20Universit%C3%A4tsring%204%2C%201010%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Caf%C3%A9%20Landtmann%2C%20Universit%C3%A4tsring%204%2C%201010%20Wien&travelmode=transit\",\"Café Landtmann ☕\")"},"note":"09:30-10:30\nTransit from Hotel (Drei Kronen): ~15 min\nU2 Karlsplatz -> Schottentor\n\nCoffee and cake."},{}]},{"values":[{},{},{"formattedValue":"Blutgasse lanes 🚶","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Stephansdom%2C%20Stephansplatz%203%2C%201010%20Wien&destination=Blutgasse%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Stephansdom%2C%20Stephansplatz%203%2C%201010%20Wien&destination=Blutgasse%2C%201010%20Wien&travelmode=walking\",\"Blutgasse lanes 🚶\")"},"note":"09:45-10:00\nWalk from Stephansdom: ~3 min"},{"formattedValue":"Walk to KHM 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Kunsthistorisches%20Museum%20Wien%2C%20Maria-Theresien-Platz%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Kunsthistorisches%20Museum%20Wien%2C%20Maria-Theresien-Platz%2C%201010%20Wien&travelmode=walking\",\"Walk to KHM 🚶\")"},"note":"09:45-10:00\nWalk from Hotel (Drei Kronen): ~15 min"},{},{"formattedValue":"Getreidegasse & Mozart's Birthplace 🎼","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Makartsteg%2C%205020%20Salzburg&destination=Mozarts%20Geburtshaus%2C%20Getreidegasse%209%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Makartsteg%2C%205020%20Salzburg&destination=Mozarts%20Geburtshaus%2C%20Getreidegasse%209%2C%205020%20Salzburg&travelmode=walking\",\"Getreidegasse & Mozart's Birthplace 🎼\")"},"note":"09:45-11:00\nWalk from Makartsteg: ~3 min\n\nShopping street with wrought-iron signs. Mozart's Birthplace from outside, or go in."},{},{},{}]},{"values":[{"formattedValue":"10:00"},{},{"formattedValue":"Mozarthaus Vienna 🎼","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Blutgasse%2C%201010%20Wien&destination=Mozarthaus%20Vienna%2C%20Domgasse%205%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Blutgasse%2C%201010%20Wien&destination=Mozarthaus%20Vienna%2C%20Domgasse%205%2C%201010%20Wien&travelmode=walking\",\"Mozarthaus Vienna 🎼\")"},"note":"10:00-11:15\nWalk from Blutgasse: ~2 min\n\nMozart's only surviving Vienna home and museum. Opens 10:00."},{"formattedValue":"Kunsthistorisches Museum 🖼️","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"note":"10:00-12:45\n\nOpens 10:00. Habsburg art collection: Bruegel, Vermeer, Raphael - plus the Klimt paintings above the main staircase."},{},{},{},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Walk to the Hofburg 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Naschmarkt%2C%201060%20Wien&destination=Spanische%20Hofreitschule%2C%20Michaelerplatz%201%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Naschmarkt%2C%201060%20Wien&destination=Spanische%20Hofreitschule%2C%20Michaelerplatz%201%2C%201010%20Wien&travelmode=walking\",\"Walk to the Hofburg 🚶\")"},"note":"10:15-10:45\nWalk from Naschmarkt: ~20 min\nVia Opera and Albertina to Michaelerplatz\n\nBe at the entrance by ~10:40."},{},{},{},{}]},{"values":[{},{},{},{},{},{},{"formattedValue":"Schönbrunn gardens 🌳","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Schloss%20Sch%C3%B6nbrunn%2C%20Sch%C3%B6nbrunner%20Schlo%C3%9Fstra%C3%9Fe%2047%2C%201130%20Wien&destination=Schlosspark%20Sch%C3%B6nbrunn%2C%201130%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Schloss%20Sch%C3%B6nbrunn%2C%20Sch%C3%B6nbrunner%20Schlo%C3%9Fstra%C3%9Fe%2047%2C%201130%20Wien&destination=Schlosspark%20Sch%C3%B6nbrunn%2C%201130%20Wien&travelmode=walking\",\"Schönbrunn gardens 🌳\")"},"note":"10:30-11:00\nWalk from Schönbrunn Palace: ~2 min\n\nGloriette is optional: only if you shorten the market."},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Spanish Riding School 🐴","effectiveFormat":{"backgroundColor":{"red":0.9568627450980393,"green":0.8,"blue":0.8}},"note":"10:45-12:15\n\nSat 28.11, 11:00 performance (~70 min). Be seated by ~10:50. Winter Riding School, Michaelerplatz entrance."},{},{},{},{}]},{"values":[{"formattedValue":"11:00"},{},{},{},{},{"formattedValue":"Café Fürst – Mozartkugeln 🍫","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Mozarts%20Geburtshaus%2C%20Getreidegasse%209%2C%205020%20Salzburg&destination=Caf%C3%A9%20Konditorei%20F%C3%BCrst%2C%20Brodgasse%2013%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Mozarts%20Geburtshaus%2C%20Getreidegasse%209%2C%205020%20Salzburg&destination=Caf%C3%A9%20Konditorei%20F%C3%BCrst%2C%20Brodgasse%2013%2C%205020%20Salzburg&travelmode=walking\",\"Café Fürst – Mozartkugeln 🍫\")"},"note":"11:00-11:45\nWalk from Mozart's Birthplace: ~5 min\n\nOriginal Mozartkugeln."},{"formattedValue":"Schönbrunn Christmas Market 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Schlosspark%20Sch%C3%B6nbrunn%2C%201130%20Wien&destination=Weihnachtsmarkt%20Schloss%20Sch%C3%B6nbrunn%2C%201130%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Schlosspark%20Sch%C3%B6nbrunn%2C%201130%20Wien&destination=Weihnachtsmarkt%20Schloss%20Sch%C3%B6nbrunn%2C%201130%20Wien&travelmode=walking\",\"Schönbrunn Christmas Market 🎄⭐\")"},"note":"11:00-11:45\nWalk from Schönbrunn gardens: ~10 min\n\nIncludes something to eat."},{"formattedValue":"Hofburg – Sisi Museum & Imperial Apartments 👑","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Caf%C3%A9%20Landtmann%2C%20Universit%C3%A4tsring%204%2C%201010%20Wien&destination=Sisi%20Museum%2C%20Michaelerkuppel%2C%20Hofburg%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Caf%C3%A9%20Landtmann%2C%20Universit%C3%A4tsring%204%2C%201010%20Wien&destination=Sisi%20Museum%2C%20Michaelerkuppel%2C%20Hofburg%2C%201010%20Wien&travelmode=walking\",\"Hofburg – Sisi Museum & Imperial Apartments 👑\")"},"note":"11:00-12:30\nWalk from Café Landtmann: ~10 min\n\nReplaces the Imperial Treasury (closed Tuesdays). Optional: skip for a calmer morning."},{}]},{"values":[{},{},{"formattedValue":"Stephansplatz market (walk-through) 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Mozarthaus%20Vienna%2C%20Domgasse%205%2C%201010%20Wien&destination=Weihnachtsdorf%20am%20Stephansplatz%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Mozarthaus%20Vienna%2C%20Domgasse%205%2C%201010%20Wien&destination=Weihnachtsdorf%20am%20Stephansplatz%2C%201010%20Wien&travelmode=walking\",\"Stephansplatz market (walk-through) 🎄⭐\")"},"note":"11:15-11:30\nWalk from Mozarthaus: ~3 min\nRight by the cathedral\n\nSpeedrun - on the way to Graben. Opens 11:00."},{},{},{},{},{},{}]},{"values":[{},{},{"formattedValue":"Graben & Kohlmarkt 🛍️","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Weihnachtsdorf%20am%20Stephansplatz%2C%201010%20Wien&destination=Graben%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Weihnachtsdorf%20am%20Stephansplatz%2C%201010%20Wien&destination=Graben%2C%201010%20Wien&travelmode=walking\",\"Graben & Kohlmarkt 🛍️\")"},"note":"11:30-12:15\nWalk from Stephansplatz market: ~3 min\n\nWalk with short stops as you like."},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{"formattedValue":"Cathedral area & lunch ⛪","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Caf%C3%A9%20Konditorei%20F%C3%BCrst%2C%20Brodgasse%2013%2C%205020%20Salzburg&destination=Salzburger%20Dom%2C%20Domplatz%201a%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Caf%C3%A9%20Konditorei%20F%C3%BCrst%2C%20Brodgasse%2013%2C%205020%20Salzburg&destination=Salzburger%20Dom%2C%20Domplatz%201a%2C%205020%20Salzburg&travelmode=walking\",\"Cathedral area & lunch ⛪\")"},"note":"11:45-12:45\nWalk from Café Fürst: ~4 min"},{"formattedValue":"To Freud Museum 🚇","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Weihnachtsmarkt%20Schloss%20Sch%C3%B6nbrunn%2C%201130%20Wien&destination=Sigmund%20Freud%20Museum%2C%20Berggasse%2019%2C%201090%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Weihnachtsmarkt%20Schloss%20Sch%C3%B6nbrunn%2C%201130%20Wien&destination=Sigmund%20Freud%20Museum%2C%20Berggasse%2019%2C%201090%20Wien&travelmode=transit\",\"To Freud Museum 🚇\")"},"note":"11:45-12:15\nTransit from Schönbrunn market: ~30 min\nU4 Schönbrunn -> Roßauer Lände (direct) + walk"},{},{}]},{"values":[{"formattedValue":"12:00"},{},{},{},{},{},{},{},{}]},{"values":[{},{},{"formattedValue":"Lunch in the center 🍽️","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"note":"12:15-13:00\n\nAnywhere around Graben / Kohlmarkt."},{},{"formattedValue":"Lunch at Demel 🍰","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Spanische%20Hofreitschule%2C%20Michaelerplatz%201%2C%201010%20Wien&destination=Demel%2C%20Kohlmarkt%2014%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Spanische%20Hofreitschule%2C%20Michaelerplatz%201%2C%201010%20Wien&destination=Demel%2C%20Kohlmarkt%2014%2C%201010%20Wien&travelmode=walking\",\"Lunch at Demel 🍰\")"},"note":"12:15-13:15\nWalk from Spanish Riding School: ~2 min\nMichaelerplatz -> Kohlmarkt\n\nHistoric k.u.k. confectioner; cakes or a light lunch."},{},{"formattedValue":"Sigmund Freud Museum 🛋️","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"note":"12:15-13:30\n\nOpen Mon (closed Tue)."},{},{}]},{"values":[{},{},{},{},{},{},{},{"formattedValue":"Lunch 🍽️","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}}},{}]},{"values":[{},{},{},{"formattedValue":"Maria-Theresien-Platz market (walk-through) 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Kunsthistorisches%20Museum%20Wien%2C%20Maria-Theresien-Platz%2C%201010%20Wien&destination=Maria-Theresien-Platz%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Kunsthistorisches%20Museum%20Wien%2C%20Maria-Theresien-Platz%2C%201010%20Wien&destination=Maria-Theresien-Platz%2C%201010%20Wien&travelmode=walking\",\"Maria-Theresien-Platz market (walk-through) 🎄⭐\")"},"note":"12:45-13:00\nWalk from Kunsthistorisches Museum: ~1 min\nRight outside the exit\n\nSpeedrun - right outside the exit."},{},{"formattedValue":"Up to the fortress 🚡","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Salzburger%20Dom%2C%20Domplatz%201a%2C%205020%20Salzburg&destination=FestungsBahn%20Talstation%2C%20Festungsgasse%204%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Salzburger%20Dom%2C%20Domplatz%201a%2C%205020%20Salzburg&destination=FestungsBahn%20Talstation%2C%20Festungsgasse%204%2C%205020%20Salzburg&travelmode=walking\",\"Up to the fortress 🚡\")"},"note":"12:45-13:00\nWalk from Salzburg Cathedral: ~4 min\n\nFestungsBahn; walk up ~20 min instead."},{},{},{}]},{"values":[{"formattedValue":"13:00"},{},{"formattedValue":"Jewish Museum Dorotheergasse 🏛️","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Kohlmarkt%2C%201010%20Wien&destination=J%C3%BCdisches%20Museum%20Wien%2C%20Dorotheergasse%2011%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Kohlmarkt%2C%201010%20Wien&destination=J%C3%BCdisches%20Museum%20Wien%2C%20Dorotheergasse%2011%2C%201010%20Wien&travelmode=walking\",\"Jewish Museum Dorotheergasse 🏛️\")"},"note":"13:00-14:30\nWalk from Kohlmarkt: ~5 min\nLunch somewhere around Graben/Kohlmarkt first\n\nHistory and culture of Vienna's Jewish population."},{"formattedValue":"Lunch 🍽️","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}}},{},{"formattedValue":"Hohensalzburg Fortress & Advent market 🏰","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=FestungsBahn%20Talstation%2C%20Festungsgasse%204%2C%205020%20Salzburg&destination=Festung%20Hohensalzburg%2C%20M%C3%B6nchsberg%2034%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=FestungsBahn%20Talstation%2C%20Festungsgasse%204%2C%205020%20Salzburg&destination=Festung%20Hohensalzburg%2C%20M%C3%B6nchsberg%2034%2C%205020%20Salzburg&travelmode=walking\",\"Hohensalzburg Fortress & Advent market 🏰\")"},"note":"13:00-14:45\nWalk from Funicular valley station: ~5 min\nFunicular ~1 min + wait (walk up ~20)\n\nViews + courtyard market (Fri-Sun 11:00-19:00). Funicular / interiors may cost extra."},{},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Walk via Opera; Secession (outside) 🏛️","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Demel%2C%20Kohlmarkt%2014%2C%201010%20Wien&destination=Secession%2C%20Friedrichstra%C3%9Fe%2012%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Demel%2C%20Kohlmarkt%2014%2C%201010%20Wien&destination=Secession%2C%20Friedrichstra%C3%9Fe%2012%2C%201010%20Wien&travelmode=walking\",\"Walk via Opera; Secession (outside) 🏛️\")"},"note":"13:15-13:45\nWalk from Demel: ~18 min\nVia the Opera; see the Secession from outside\n\nPast the State Opera; the Secession (golden \"cabbage\" dome) seen from outside only."},{},{},{},{}]},{"values":[{},{},{},{},{},{},{"formattedValue":"Lunch near Berggasse 🍽️","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"note":"13:30-14:15\n\nCafé Freud in the museum foyer, or nearby."},{"formattedValue":"Free time in the center 🛍️","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Sisi%20Museum%2C%20Michaelerkuppel%2C%20Hofburg%2C%201010%20Wien&destination=Stephansplatz%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Sisi%20Museum%2C%20Michaelerkuppel%2C%20Hofburg%2C%201010%20Wien&destination=Stephansplatz%2C%201010%20Wien&travelmode=walking\",\"Free time in the center 🛍️\")"},"note":"13:30-14:45\nWalk from Sisi Museum (Hofburg): ~8 min\n\nShopping, a favourite market."},{}]},{"values":[{},{},{},{},{"formattedValue":"Karlskirche ⛪","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Secession%2C%20Friedrichstra%C3%9Fe%2012%2C%201010%20Wien&destination=Karlskirche%2C%20Karlsplatz%2010%2C%201040%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Secession%2C%20Friedrichstra%C3%9Fe%2012%2C%201010%20Wien&destination=Karlskirche%2C%20Karlsplatz%2010%2C%201040%20Wien&travelmode=walking\",\"Karlskirche ⛪\")"},"note":"13:45-14:30\nWalk from Secession: ~6 min"},{},{},{},{}]},{"values":[{"formattedValue":"14:00"},{},{},{"formattedValue":"National Library State Hall 📚","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Maria-Theresien-Platz%2C%201010%20Wien&destination=Prunksaal%20%C3%96sterreichische%20Nationalbibliothek%2C%20Josefsplatz%201%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Maria-Theresien-Platz%2C%201010%20Wien&destination=Prunksaal%20%C3%96sterreichische%20Nationalbibliothek%2C%20Josefsplatz%201%2C%201010%20Wien&travelmode=walking\",\"National Library State Hall 📚\")"},"note":"14:00-15:00\nWalk from Maria-Theresien-Platz market: ~10 min\nThrough Heldenplatz\n\nPrunksaal, the Baroque hall. Open Fridays."},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{"formattedValue":"To BattleKart 🚇","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Sigmund%20Freud%20Museum%2C%20Berggasse%2019%2C%201090%20Wien&destination=BattleKart%20Wien%2C%20Trabrennstra%C3%9Fe%205%2C%201020%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Sigmund%20Freud%20Museum%2C%20Berggasse%2019%2C%201090%20Wien&destination=BattleKart%20Wien%2C%20Trabrennstra%C3%9Fe%205%2C%201020%20Wien&travelmode=transit\",\"To BattleKart 🚇\")"},"note":"14:15-14:45\nTransit from Sigmund Freud Museum: ~25 min\nU4 Roßauer Lände -> Schottenring, U2 -> Krieau"},{},{}]},{"values":[{},{},{"formattedValue":"Walk to Judenplatz 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=J%C3%BCdisches%20Museum%20Wien%2C%20Dorotheergasse%2011%2C%201010%20Wien&destination=Museum%20Judenplatz%2C%20Judenplatz%208%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=J%C3%BCdisches%20Museum%20Wien%2C%20Dorotheergasse%2011%2C%201010%20Wien&destination=Museum%20Judenplatz%2C%20Judenplatz%208%2C%201010%20Wien&travelmode=walking\",\"Walk to Judenplatz 🚶\")"},"note":"14:30-14:45\nWalk from Jewish Museum Dorotheergasse: ~10 min\nVia Graben and Am Hof"},{},{"formattedValue":"Karlsplatz Christmas Market 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Karlskirche%2C%20Karlsplatz%2010%2C%201040%20Wien&destination=Art%20Advent%20Karlsplatz%2C%201040%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Karlskirche%2C%20Karlsplatz%2010%2C%201040%20Wien&destination=Art%20Advent%20Karlsplatz%2C%201040%20Wien&travelmode=walking\",\"Karlsplatz Christmas Market 🎄⭐\")"},"note":"14:30-15:15\nWalk from Karlskirche: ~1 min\nIn front of the church\n\nArt Advent: crafts and quality food. Opens 12:00."},{},{},{},{}]},{"values":[{},{},{"formattedValue":"Judenplatz Museum ✡️","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"note":"14:45-15:45\n\nRemains of the medieval synagogue."},{},{},{},{},{"formattedValue":"Back to hotel, collect luggage 🧳","effectiveFormat":{"backgroundColor":{"red":0.9372549019607843,"green":0.9372549019607843,"blue":0.9372549019607843}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Stephansplatz%2C%201010%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Stephansplatz%2C%201010%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit\",\"Back to hotel, collect luggage 🧳\")"},"note":"14:45-15:30\nTransit from Central Vienna (Stephansplatz): ~15 min (walk 22)\nU1 Stephansplatz -> Karlsplatz"},{}]},{"values":[{"formattedValue":"15:00"},{},{},{"formattedValue":"Hofburg & Heldenplatz walk 🏰","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Prunksaal%20%C3%96sterreichische%20Nationalbibliothek%2C%20Josefsplatz%201%2C%201010%20Wien&destination=Heldenplatz%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Prunksaal%20%C3%96sterreichische%20Nationalbibliothek%2C%20Josefsplatz%201%2C%201010%20Wien&destination=Heldenplatz%2C%201010%20Wien&travelmode=walking\",\"Hofburg & Heldenplatz walk 🏰\")"},"note":"15:00-15:30\nWalk from National Library State Hall: ~5 min\nThrough the Hofburg courtyards"},{},{"formattedValue":"Stefani-Perchten 👹","effectiveFormat":{"backgroundColor":{"red":0.9568627450980393,"green":0.8,"blue":0.8}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Festung%20Hohensalzburg%2C%20M%C3%B6nchsberg%2034%2C%205020%20Salzburg&destination=Festung%20Hohensalzburg%2C%20M%C3%B6nchsberg%2034%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Festung%20Hohensalzburg%2C%20M%C3%B6nchsberg%2034%2C%205020%20Salzburg&destination=Festung%20Hohensalzburg%2C%20M%C3%B6nchsberg%2034%2C%205020%20Salzburg&travelmode=walking\",\"Stefani-Perchten 👹\")"},"note":"15:00-16:00\nSame site\n\nSun 29.11, 15:00, fortress courtyard (~1 hour)."},{"formattedValue":"BattleKart – 2 sessions 🏎️","effectiveFormat":{"backgroundColor":{"red":0.9568627450980393,"green":0.8,"blue":0.8}},"note":"15:00-15:45\n\nMondays open from 15:00. Book online for 30.11, 15:00."},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Walk to Belvedere 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Art%20Advent%20Karlsplatz%2C%201040%20Wien&destination=Unteres%20Belvedere%2C%20Rennweg%206%2C%201030%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Art%20Advent%20Karlsplatz%2C%201040%20Wien&destination=Unteres%20Belvedere%2C%20Rennweg%206%2C%201030%20Wien&travelmode=walking\",\"Walk to Belvedere 🚶\")"},"note":"15:15-15:30\nWalk from Karlsplatz market: ~15 min\nVia Schwarzenbergplatz to Rennweg"},{},{},{},{}]},{"values":[{},{},{},{"formattedValue":"Rathausplatz Christmas Market 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Heldenplatz%2C%201010%20Wien&destination=Wiener%20Christkindlmarkt%20Rathausplatz%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Heldenplatz%2C%201010%20Wien&destination=Wiener%20Christkindlmarkt%20Rathausplatz%2C%201010%20Wien&travelmode=walking\",\"Rathausplatz Christmas Market 🎄⭐\")"},"note":"15:30-16:45\nWalk from Heldenplatz: ~10 min\nVia Volksgarten\n\nVienna's largest market, lit-up City Hall. Small ice rink here too."},{"formattedValue":"Belvedere gardens (Lower → Upper) 🌳","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Unteres%20Belvedere%2C%20Rennweg%206%2C%201030%20Wien&destination=Oberes%20Belvedere%2C%20Prinz-Eugen-Stra%C3%9Fe%2027%2C%201030%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Unteres%20Belvedere%2C%20Rennweg%206%2C%201030%20Wien&destination=Oberes%20Belvedere%2C%20Prinz-Eugen-Stra%C3%9Fe%2027%2C%201030%20Wien&travelmode=walking\",\"Belvedere gardens (Lower → Upper) 🌳\")"},"note":"15:30-16:15\nWalk from Lower Belvedere (garden entrance): ~15 min\nUphill through the gardens to the Upper Belvedere / pond\n\nEnter at the Lower Belvedere and walk up the Baroque gardens to the Upper Belvedere. No museum. Sunset ~16:05."},{},{},{},{}]},{"values":[{},{},{"formattedValue":"Holocaust Memorial 🕯️","effectiveFormat":{"backgroundColor":{"red":0.788235294117647,"green":0.8549019607843137,"blue":0.9725490196078431}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Museum%20Judenplatz%2C%20Judenplatz%208%2C%201010%20Wien&destination=Holocaust%20Mahnmal%20Judenplatz%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Museum%20Judenplatz%2C%20Judenplatz%208%2C%201010%20Wien&destination=Holocaust%20Mahnmal%20Judenplatz%2C%201010%20Wien&travelmode=walking\",\"Holocaust Memorial 🕯️\")"},"note":"15:45-16:00\nWalk from Judenplatz Museum: ~1 min\nSame square\n\nRachel Whiteread's \"Nameless Library\" on the same square."},{},{},{},{"formattedValue":"Walk to the Prater 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=BattleKart%20Wien%2C%20Trabrennstra%C3%9Fe%205%2C%201020%20Wien&destination=Wiener%20Riesenrad%2C%20Riesenradplatz%201%2C%201020%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=BattleKart%20Wien%2C%20Trabrennstra%C3%9Fe%205%2C%201020%20Wien&destination=Wiener%20Riesenrad%2C%20Riesenradplatz%201%2C%201020%20Wien&travelmode=walking\",\"Walk to the Prater 🚶\")"},"note":"15:45-16:00\nWalk from BattleKart Wien: ~15 min\nAlong Trabrennstraße / Prater"},{},{}]},{"values":[{"formattedValue":"16:00"},{"formattedValue":"שדה תעופה","effectiveFormat":{"backgroundColor":{"red":0.6,"green":0.0,"blue":1.0}}},{"formattedValue":"Am Hof market (walk-through) 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Holocaust%20Mahnmal%20Judenplatz%2C%201010%20Wien&destination=Weihnachtsmarkt%20Am%20Hof%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Holocaust%20Mahnmal%20Judenplatz%2C%201010%20Wien&destination=Weihnachtsmarkt%20Am%20Hof%2C%201010%20Wien&travelmode=walking\",\"Am Hof market (walk-through) 🎄⭐\")"},"note":"16:00-16:15\nWalk from Holocaust Memorial: ~2 min\nNext square over\n\nSpeedrun - next square over."},{},{},{"formattedValue":"Down to the Old Town 🚡","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Festung%20Hohensalzburg%2C%20M%C3%B6nchsberg%2034%2C%205020%20Salzburg&destination=Balkan%20Grill%20Walter%2C%20Getreidegasse%2033%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Festung%20Hohensalzburg%2C%20M%C3%B6nchsberg%2034%2C%205020%20Salzburg&destination=Balkan%20Grill%20Walter%2C%20Getreidegasse%2033%2C%205020%20Salzburg&travelmode=walking\",\"Down to the Old Town 🚡\")"},"note":"16:00-16:15\nWalk from Hohensalzburg Fortress: ~15 min\nFunicular down + walk"},{"formattedValue":"Prater – rides, Giant Ferris Wheel & Winter Market 🎡","effectiveFormat":{"backgroundColor":{"red":0.9568627450980393,"green":0.8,"blue":0.8}},"note":"16:00-19:00\n\n~3 hours: Wurstelprater rides, Giant Ferris Wheel around sunset (~16:05), Riesenradplatz winter market. Some rides may close in winter / bad weather."},{"formattedValue":"נסיעה לשדה התעופה","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Vienna%20International%20Airport%20%28VIE%29&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Vienna%20International%20Airport%20%28VIE%29&travelmode=transit\",\"נסיעה לשדה התעופה\")"},"note":"16:00-19:00\nTransit from Hotel (Drei Kronen): ~40 min (taxi ~25)\nU1 -> Hbf, Railjet -> Airport\n\nLeave by 16:00 for the 20:05 flight."},{}]},{"values":[{},{},{"formattedValue":"Freyung Christmas Market 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Weihnachtsmarkt%20Am%20Hof%2C%201010%20Wien&destination=Altwiener%20Christkindlmarkt%20Freyung%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Weihnachtsmarkt%20Am%20Hof%2C%201010%20Wien&destination=Altwiener%20Christkindlmarkt%20Freyung%2C%201010%20Wien&travelmode=walking\",\"Freyung Christmas Market 🎄⭐\")"},"note":"16:15-17:00\nWalk from Am Hof market: ~3 min\n\nTraditional market: handicrafts, regional food. This is the one to linger at."},{},{"formattedValue":"Belvedere Christmas Market 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"note":"16:15-17:00\n\n2026: moved to the top of the pond in front of the Upper Belvedere (smaller, ~35 huts). Sat 10:00-21:00. Nice at dusk with the palace lit."},{"formattedValue":"Balkan Grill – Bosna 🌭","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"note":"16:15-16:45\n\nOfficial hours: daily 11:00-18:30."},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{"formattedValue":"Hotel – change for the Therme 🏨","effectiveFormat":{"backgroundColor":{"red":0.9372549019607843,"green":0.9372549019607843,"blue":0.9372549019607843}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Wiener%20Christkindlmarkt%20Rathausplatz%2C%201010%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Wiener%20Christkindlmarkt%20Rathausplatz%2C%201010%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit\",\"Hotel – change for the Therme 🏨\")"},"note":"16:45-17:45\nTransit from Rathausplatz market: ~18 min (walk 30)\nU2 Rathaus -> Karlsplatz + walk\n\nPack swimsuits and flip-flops; towels / bathrobes can be rented."},{},{"formattedValue":"Domplatz Christkindlmarkt & dinner 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Balkan%20Grill%20Walter%2C%20Getreidegasse%2033%2C%205020%20Salzburg&destination=Salzburger%20Christkindlmarkt%2C%20Domplatz%2C%205020%20Salzburg&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Balkan%20Grill%20Walter%2C%20Getreidegasse%2033%2C%205020%20Salzburg&destination=Salzburger%20Christkindlmarkt%2C%20Domplatz%2C%205020%20Salzburg&travelmode=walking\",\"Domplatz Christkindlmarkt & dinner 🎄⭐\")"},"note":"16:45-18:15\nWalk from Balkan Grill: ~5 min"},{},{},{}]},{"values":[{"formattedValue":"17:00"},{},{"formattedValue":"Walk to Spittelberg 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Altwiener%20Christkindlmarkt%20Freyung%2C%201010%20Wien&destination=Weihnachtsmarkt%20Spittelberg%2C%20Spittelberggasse%2C%201070%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Altwiener%20Christkindlmarkt%20Freyung%2C%201010%20Wien&destination=Weihnachtsmarkt%20Spittelberg%2C%20Spittelberggasse%2C%201070%20Wien&travelmode=walking\",\"Walk to Spittelberg 🚶\")"},"note":"17:00-17:15\nWalk from Freyung market: ~15 min\nVia Volksgarten / Burgring, or U3 Herrengasse -> Volkstheater"},{},{"formattedValue":"Walk to the ice rink 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Oberes%20Belvedere%2C%20Prinz-Eugen-Stra%C3%9Fe%2027%2C%201030%20Wien&destination=Wiener%20Eislaufverein%2C%20Lothringerstra%C3%9Fe%2022%2C%201030%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Oberes%20Belvedere%2C%20Prinz-Eugen-Stra%C3%9Fe%2027%2C%201030%20Wien&destination=Wiener%20Eislaufverein%2C%20Lothringerstra%C3%9Fe%2022%2C%201030%20Wien&travelmode=walking\",\"Walk to the ice rink 🚶\")"},"note":"17:00-17:30\nWalk from Upper Belvedere: ~20 min\nDown via Schwarzenbergplatz; or tram D 2 stops"},{},{},{},{}]},{"values":[{},{},{"formattedValue":"Spittelberg market & dinner 🎄⭐","effectiveFormat":{"backgroundColor":{"red":0.7137254901960784,"green":0.8431372549019608,"blue":0.6588235294117647}},"note":"17:15-19:15\n\nMoved here from Saturday. Biedermeier lanes, relaxed dinner in the area (weekdays 14:00-21:30)."},{},{},{},{},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Ice skating – Wiener Eislaufverein ⛸️","effectiveFormat":{"backgroundColor":{"red":0.9568627450980393,"green":0.8,"blue":0.8}},"note":"17:30-18:30\n\nShortened to 1 hour. Daily 09:00-20:00. Adults ~€12, skate rental ~€9."},{},{},{},{}]},{"values":[{},{},{},{"formattedValue":"To Therme Wien 🚇","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Therme%20Wien%2C%20Kurbadstra%C3%9Fe%2014%2C%201100%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&destination=Therme%20Wien%2C%20Kurbadstra%C3%9Fe%2014%2C%201100%20Wien&travelmode=transit\",\"To Therme Wien 🚇\")"},"note":"17:45-18:15\nTransit from Hotel (Drei Kronen): ~25 min\nU1 Karlsplatz -> Oberlaa + 5 min walk"},{},{},{},{},{}]},{"values":[{"formattedValue":"18:00"},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{"formattedValue":"Therme Wien ♨️","effectiveFormat":{"backgroundColor":{"red":0.9568627450980393,"green":0.8,"blue":0.8}},"note":"18:15-21:45\n\nThermal pools, saunas and relaxation areas. Open daily until 22:00, day ticket ~€31."},{},{"formattedValue":"To the station 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Salzburger%20Christkindlmarkt%2C%20Domplatz%2C%205020%20Salzburg&destination=Salzburg%20Hauptbahnhof&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Salzburger%20Christkindlmarkt%2C%20Domplatz%2C%205020%20Salzburg&destination=Salzburg%20Hauptbahnhof&travelmode=walking\",\"To the station 🚶\")"},"note":"18:15-18:45\nWalk from Domplatz Christkindlmarkt: ~25 min (bus ~15)"},{},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Walk to Haus der Musik 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Wiener%20Eislaufverein%2C%20Lothringerstra%C3%9Fe%2022%2C%201030%20Wien&destination=Haus%20der%20Musik%2C%20Seilerst%C3%A4tte%2030%2C%201010%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Wiener%20Eislaufverein%2C%20Lothringerstra%C3%9Fe%2022%2C%201030%20Wien&destination=Haus%20der%20Musik%2C%20Seilerst%C3%A4tte%2030%2C%201010%20Wien&travelmode=walking\",\"Walk to Haus der Musik 🚶\")"},"note":"18:30-18:45\nWalk from Ice rink (WEV): ~8 min\nAlong the Ring / Johannesgasse"},{},{},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Haus der Musik 🎶","effectiveFormat":{"backgroundColor":{"red":0.8509803921568627,"green":0.8235294117647058,"blue":0.9137254901960784}},"note":"18:45-20:00\n\nInteractive sound & music museum - try conducting the virtual Vienna Philharmonic. Open daily until 22:00, ~€19."},{},{},{},{}]},{"values":[{"formattedValue":"19:00"},{"formattedValue":"טיסה ✈️","effectiveFormat":{"backgroundColor":{"red":0.6,"green":0.0,"blue":1.0}}},{},{},{},{"formattedValue":"Train to Vienna 🚆","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Salzburg%20Hauptbahnhof&destination=Wien%20Hauptbahnhof&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Salzburg%20Hauptbahnhof&destination=Wien%20Hauptbahnhof&travelmode=transit\",\"Train to Vienna 🚆\")"},"note":"19:00-21:30\nTransit from Salzburg Hauptbahnhof: ~142 min\nRailjet Xpress, fastest 2h22\n\n~19:00-19:30 departure."},{"formattedValue":"To Mochi 🚇","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Wiener%20Riesenrad%2C%20Riesenradplatz%201%2C%201020%20Wien&destination=Mochi%2C%20Praterstra%C3%9Fe%2015%2C%201020%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Wiener%20Riesenrad%2C%20Riesenradplatz%201%2C%201020%20Wien&destination=Mochi%2C%20Praterstra%C3%9Fe%2015%2C%201020%20Wien&travelmode=transit\",\"To Mochi 🚇\")"},"note":"19:00-19:15\nTransit from Giant Ferris Wheel: ~10 min (walk 20)\nU1 Praterstern -> Nestroyplatz"},{"formattedValue":"שדה תעופה","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}}},{}]},{"values":[{},{},{"formattedValue":"Walk to Brot & Spiele 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Weihnachtsmarkt%20Spittelberg%2C%20Spittelberggasse%2C%201070%20Wien&destination=Brot%20%26%20Spiele%2C%20Laudongasse%2022%2C%201080%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Weihnachtsmarkt%20Spittelberg%2C%20Spittelberggasse%2C%201070%20Wien&destination=Brot%20%26%20Spiele%2C%20Laudongasse%2022%2C%201080%20Wien&travelmode=walking\",\"Walk to Brot & Spiele 🚶\")"},"note":"19:15-19:30\nWalk from Spittelberg market: ~15 min\nThrough Josefstadt via Lerchenfelder Straße"},{},{},{},{"formattedValue":"Dinner at Mochi 🍣","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"note":"19:15-20:30\n\nReservation needed. Shortened to ~75 min."},{},{}]},{"values":[{},{},{"formattedValue":"Brot & Spiele – board games 🎲","effectiveFormat":{"backgroundColor":{"red":0.9568627450980393,"green":0.8,"blue":0.8}},"note":"19:30-22:00\n\nBoard game bar, ~100+ games with a game menu; staff help you pick. Drinks and late food. Open daily from ~18:00."},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"20:00"},{"formattedValue":"נחיתה בווינה ✈️","effectiveFormat":{"backgroundColor":{"red":0.8117647058823529,"green":0.8862745098039215,"blue":0.9529411764705882}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Vienna%20International%20Airport%20%28VIE%29&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Vienna%20International%20Airport%20%28VIE%29&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit\",\"נחיתה בווינה ✈️\")"},"note":"20:00-21:15\nTransit from Vienna Airport: ~40 min (taxi ~25)\nRailjet/S7 to Hbf, then U1 -> Karlsplatz + walk\n\nLanding ~20:00. Exact timing depends on how fast you get out of the airport."},{},{},{"formattedValue":"Quick dinner on the way to Karlsplatz 🍽️","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Haus%20der%20Musik%2C%20Seilerst%C3%A4tte%2030%2C%201010%20Wien&destination=Karlskirche%2C%20Karlsplatz%2010%2C%201040%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Haus%20der%20Musik%2C%20Seilerst%C3%A4tte%2030%2C%201010%20Wien&destination=Karlskirche%2C%20Karlsplatz%2010%2C%201040%20Wien&travelmode=walking\",\"Quick dinner on the way to Karlsplatz 🍽️\")"},"note":"20:00-20:45\nWalk from Haus der Musik: ~15 min\nEat somewhere on the way, around Kärntner Straße / Karlsplatz\n\nKeep it short - concert at 21:00."},{},{},{"formattedValue":"טיסה ✈️","effectiveFormat":{"backgroundColor":{"red":0.403921568627451,"green":0.3058823529411765,"blue":0.6549019607843137}},"note":"20:00-02:00\n\n20:05 flight home."},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{"formattedValue":"Back to hotel 🏨","effectiveFormat":{"backgroundColor":{"red":0.9372549019607843,"green":0.9372549019607843,"blue":0.9372549019607843}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Mochi%2C%20Praterstra%C3%9Fe%2015%2C%201020%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Mochi%2C%20Praterstra%C3%9Fe%2015%2C%201020%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit\",\"Back to hotel 🏨\")"},"note":"20:30-21:00\nTransit from Mochi: ~18 min\nU1 Nestroyplatz -> Karlsplatz + walk"},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Vivaldi – Four Seasons at Karlskirche 🎻","effectiveFormat":{"backgroundColor":{"red":0.9568627450980393,"green":0.8,"blue":0.8}},"note":"20:45-22:15\n\nEnsemble 1756 on period instruments. Sat 28.11 listed at 21:00 (some sites say 20:15 - check your ticket). Be inside by ~20:50."},{},{},{},{}]},{"values":[{"formattedValue":"21:00"},{},{},{},{},{},{},{},{}]},{"values":[{},{"formattedValue":"הגעה למלון וצ׳ק־אין 🏨","effectiveFormat":{"backgroundColor":{"red":0.8117647058823529,"green":0.8862745098039215,"blue":0.9529411764705882}},"note":"21:15-22:00\n\nNo attractions booked for tonight."},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{"formattedValue":"Back to hotel 🏨","effectiveFormat":{"backgroundColor":{"red":0.9372549019607843,"green":0.9372549019607843,"blue":0.9372549019607843}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Wien%20Hauptbahnhof&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Wien%20Hauptbahnhof&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit\",\"Back to hotel 🏨\")"},"note":"21:30-22:00\nTransit from Wien Hauptbahnhof: ~15 min\nU1 Hauptbahnhof -> Karlsplatz"},{},{},{}]},{"values":[{},{},{},{"formattedValue":"Back to hotel 🏨","effectiveFormat":{"backgroundColor":{"red":0.9372549019607843,"green":0.9372549019607843,"blue":0.9372549019607843}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Therme%20Wien%2C%20Kurbadstra%C3%9Fe%2014%2C%201100%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Therme%20Wien%2C%20Kurbadstra%C3%9Fe%2014%2C%201100%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit\",\"Back to hotel 🏨\")"},"note":"21:45-22:15\nTransit from Therme Wien: ~25 min\nU1 Oberlaa -> Karlsplatz + walk"},{},{},{},{},{}]},{"values":[{"formattedValue":"22:00"},{"formattedValue":"Light dinner near hotel (if up for it) 🍽️","effectiveFormat":{"backgroundColor":{"red":0.9882352941176471,"green":0.8980392156862745,"blue":0.803921568627451}},"note":"22:00-23:00\n\nOptional."},{"formattedValue":"Back to hotel 🏨","effectiveFormat":{"backgroundColor":{"red":0.9372549019607843,"green":0.9372549019607843,"blue":0.9372549019607843}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Brot%20%26%20Spiele%2C%20Laudongasse%2022%2C%201080%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Brot%20%26%20Spiele%2C%20Laudongasse%2022%2C%201080%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=transit\",\"Back to hotel 🏨\")"},"note":"22:00-22:30\nTransit from Brot & Spiele: ~20 min\nWalk to U2 Rathaus -> Karlsplatz + walk"},{},{},{},{},{},{}]},{"values":[{},{},{},{},{"formattedValue":"Walk to hotel 🚶","effectiveFormat":{"backgroundColor":{"red":0.7058823529411765,"green":0.6549019607843137,"blue":0.8392156862745098}},"hyperlink":"https://www.google.com/maps/dir/?api=1&origin=Karlskirche%2C%20Karlsplatz%2010%2C%201040%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=walking","userEnteredValue":{"formulaValue":"=HYPERLINK(\"https://www.google.com/maps/dir/?api=1&origin=Karlskirche%2C%20Karlsplatz%2010%2C%201040%20Wien&destination=Hotel%20Drei%20Kronen%20Vienna%20City%2C%20Schleifm%C3%BChlgasse%2025%2C%201040%20Wien&travelmode=walking\",\"Walk to hotel 🚶\")"},"note":"22:15-22:30\nWalk from Karlskirche: ~7 min\n\nStraight to bed: 05:30 wake-up for Salzburg."},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"23:00"},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"0:00"},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"1:00"},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{"formattedValue":"ישנים","effectiveFormat":{"backgroundColor":{"red":1.0,"green":1.0,"blue":0.0}}},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]},{"values":[{},{},{},{},{},{},{},{},{}]}]}]},{"properties":{"title":"Explanations"},"data":[{"rowData":[{"values":[{"formattedValue":"Day"},{"formattedValue":"Date"},{"formattedValue":"Time"},{"formattedValue":"Cell"},{"formattedValue":"Name (as in plan)"},{"formattedValue":"What it is"},{"formattedValue":"Practical info"},{"formattedValue":"Go to cell"}]},{"values":[{"formattedValue":"Wed"},{"formattedValue":"25-Nov"},{"formattedValue":"20:00-21:15"},{"formattedValue":"B64"},{"formattedValue":"נחיתה בווינה ✈️"},{"formattedValue":"Landing at Vienna International Airport and getting into the city."},{"formattedValue":"Railjet/S7 to Wien Hbf then U1 to Karlsplatz (~40 min), or taxi (~25 min)."},{"formattedValue":"B64"}]},{"values":[{"formattedValue":"Wed"},{"formattedValue":"25-Nov"},{"formattedValue":"21:15-22:00"},{"formattedValue":"B69"},{"formattedValue":"הגעה למלון וצ׳ק־אין 🏨"},{"formattedValue":"Check-in at Hotel Drei Kronen in Wieden, a central, creative district next to Naschmarkt and Karlsplatz."},{"formattedValue":"Check-in from 14:00. No attractions planned tonight."},{"formattedValue":"B69"}]},{"values":[{"formattedValue":"Wed"},{"formattedValue":"25-Nov"},{"formattedValue":"22:00-23:00"},{"formattedValue":"B72"},{"formattedValue":"Light dinner near hotel (if up for it) 🍽️"},{"formattedValue":"A light, flexible dinner near the hotel if you still have energy."},{"formattedValue":"Naschmarkt / Schleifmühlgasse area has many options."},{"formattedValue":"B72"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"08:00-08:45"},{"formattedValue":"C16"},{"formattedValue":"Breakfast & leave hotel ☕"},{"formattedValue":"Breakfast before the busiest day in the old town."},{"formattedValue":"Hotel breakfast 07:00-10:00 (extra charge)."},{"formattedValue":"C16"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"09:00-09:45"},{"formattedValue":"C20"},{"formattedValue":"Stephansdom – tower only 🗼"},{"formattedValue":"Vienna's great Gothic cathedral and symbolic heart of the city, known for its patterned tiled roof. Plan is to climb a tower only (no catacombs)."},{"formattedValue":"South tower: 343 steps, daily 09:00-19:00. North tower: elevator to the Pummerin bell, 09:00-20:30. Decide which one."},{"formattedValue":"C20"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"09:45-10:00"},{"formattedValue":"C23"},{"formattedValue":"Blutgasse lanes 🚶"},{"formattedValue":"Narrow medieval lanes behind the cathedral; one of the most atmospheric corners of the old town."},{"formattedValue":"Free, just walk through."},{"formattedValue":"C23"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"10:00-11:15"},{"formattedValue":"C24"},{"formattedValue":"Mozarthaus Vienna 🎼"},{"formattedValue":"Mozart's only surviving Vienna home, where he lived 1784-87 and wrote The Marriage of Figaro; now a museum on his life and music."},{"formattedValue":"Daily 10:00-18:00. Tickets on site or online."},{"formattedValue":"C24"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"11:15-11:30"},{"formattedValue":"C29"},{"formattedValue":"Stephansplatz market (walk-through) 🎄⭐"},{"formattedValue":"Christmas village right next to the cathedral. Speedrun - it's on the way to Graben."},{"formattedValue":"6.11-26.12, daily 11:00-21:00."},{"formattedValue":"C29"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"11:30-12:15"},{"formattedValue":"C30"},{"formattedValue":"Graben & Kohlmarkt 🛍️"},{"formattedValue":"Elegant pedestrian shopping streets with historic facades, the Baroque Plague Column and Christmas lights."},{"formattedValue":"Free; short stops as you like."},{"formattedValue":"C30"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"12:15-13:00"},{"formattedValue":"C33"},{"formattedValue":"Lunch in the center 🍽️"},{"formattedValue":"Lunch break in the old town."},{"formattedValue":"Options: Figlmüller (schnitzel), Lugeck (modern Austrian), Schachtelwirt (casual)."},{"formattedValue":"C33"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"13:00-14:30"},{"formattedValue":"C36"},{"formattedValue":"Jewish Museum Dorotheergasse 🏛️"},{"formattedValue":"The main site of the Jewish Museum Vienna (Palais Eskeles): history, religion and culture of Vienna's Jewish community through the centuries."},{"formattedValue":"Sun-Fri 10:00-18:00, closed Saturday. One ticket covers both Jewish Museum sites."},{"formattedValue":"C36"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"14:30-14:45"},{"formattedValue":"C42"},{"formattedValue":"Walk to Judenplatz 🚶"},{"formattedValue":"Short walk through Graben and Am Hof to the old Jewish quarter."},{"formattedValue":"~10 min walk."},{"formattedValue":"C42"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"14:45-15:45"},{"formattedValue":"C43"},{"formattedValue":"Judenplatz Museum ✡️"},{"formattedValue":"Museum above the excavated remains of a medieval synagogue, about Vienna's Jewish community in the Middle Ages."},{"formattedValue":"Sun-Thu 10:00-18:00, Fri 10:00-17:00. Same ticket as Dorotheergasse."},{"formattedValue":"C43"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"15:45-16:00"},{"formattedValue":"C47"},{"formattedValue":"Holocaust Memorial 🕯️"},{"formattedValue":"Rachel Whiteread's 'Nameless Library' - a concrete cast of inward-facing books commemorating 65,000 Austrian Jews murdered in the Holocaust."},{"formattedValue":"Outdoor, free, on Judenplatz."},{"formattedValue":"C47"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"16:00-16:15"},{"formattedValue":"C48"},{"formattedValue":"Am Hof market (walk-through) 🎄⭐"},{"formattedValue":"Christmas market on one of Vienna's oldest squares, with artisan products, food and drinks. Speedrun - it's on the way to Freyung."},{"formattedValue":"13.11-23.12, Mon-Thu 11:00-21:00, Fri-Sun 10:00-21:00."},{"formattedValue":"C48"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"16:15-17:00"},{"formattedValue":"C49"},{"formattedValue":"Freyung Christmas Market 🎄⭐"},{"formattedValue":"Altwiener Christkindlmarkt: a traditional market focused on handicrafts and regional food, held on this square since the 18th century. The one to linger at on Thursday."},{"formattedValue":"14.11-23.12, daily 10:00-21:00."},{"formattedValue":"C49"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"17:00-17:15"},{"formattedValue":"C52"},{"formattedValue":"Walk to Spittelberg 🚶"},{"formattedValue":"Walk from the Freyung to the Spittelberg quarter."},{"formattedValue":"~15 min via Volksgarten, or U3 Herrengasse -> Volkstheater."},{"formattedValue":"C52"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"17:15-19:15"},{"formattedValue":"C53"},{"formattedValue":"Spittelberg market & dinner 🎄⭐"},{"formattedValue":"Romantic Christmas market spread through the narrow Biedermeier lanes of the Spittelberg quarter; dinner in the area. Moved to Thursday evening."},{"formattedValue":"13.11-23.12, weekdays 14:00-21:30."},{"formattedValue":"C53"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"19:15-19:30"},{"formattedValue":"C61"},{"formattedValue":"Walk to Brot & Spiele 🚶"},{"formattedValue":"Walk from Spittelberg into Josefstadt."},{"formattedValue":"~15 min via Lerchenfelder Straße."},{"formattedValue":"C61"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"19:30-22:00"},{"formattedValue":"C62"},{"formattedValue":"Brot & Spiele – board games 🎲"},{"formattedValue":"Cosy board game bar in Josefstadt: 100+ games listed in a menu by player count and type; staff recommend games. Breads, soups, desserts, beer and wine."},{"formattedValue":"Laudongasse 22, 1080. Open daily from ~18:00, food until late. Popular - consider calling ahead for a table."},{"formattedValue":"C62"}]},{"values":[{"formattedValue":"Thu"},{"formattedValue":"26-Nov"},{"formattedValue":"22:00-22:30"},{"formattedValue":"C72"},{"formattedValue":"Back to hotel 🏨"},{"formattedValue":"Return to the hotel."},{},{"formattedValue":"C72"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"09:00-09:45"},{"formattedValue":"D20"},{"formattedValue":"Breakfast ☕"},{"formattedValue":"Breakfast before heading out."},{"formattedValue":"Hotel breakfast 07:00-10:00 (extra charge)."},{"formattedValue":"D20"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"09:45-10:00"},{"formattedValue":"D23"},{"formattedValue":"Walk to KHM 🚶"},{"formattedValue":"Walk from the hotel to the museum quarter."},{"formattedValue":"~15 min via Karlsplatz / Opera."},{"formattedValue":"D23"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"10:00-12:45"},{"formattedValue":"D24"},{"formattedValue":"Kunsthistorisches Museum 🖼️"},{"formattedValue":"The Habsburg imperial art museum: Bruegel (largest collection in the world), Vermeer, Raphael, Rembrandt, plus a spectacular domed interior and Klimt's paintings above the main staircase."},{"formattedValue":"Opens 10:00 (Tue-Sun, Thu until 21:00). Allow 2.5-3 h."},{"formattedValue":"D24"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"12:45-13:00"},{"formattedValue":"D35"},{"formattedValue":"Maria-Theresien-Platz market (walk-through) 🎄⭐"},{"formattedValue":"Christmas village between the twin Art History and Natural History museums, around the Maria Theresa monument. Speedrun - right outside the KHM exit."},{"formattedValue":"20.11-26.12, weekdays 11:00-21:00, weekends 10:00-21:00."},{"formattedValue":"D35"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"13:00-13:45"},{"formattedValue":"D36"},{"formattedValue":"Lunch 🍽️"},{"formattedValue":"Lunch break."},{},{"formattedValue":"D36"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"14:00-15:00"},{"formattedValue":"D40"},{"formattedValue":"National Library State Hall 📚"},{"formattedValue":"The Prunksaal (State Hall) of the Austrian National Library - one of the most beautiful Baroque libraries in the world, with frescoes, marble statues and 200,000 historic books."},{"formattedValue":"Tue-Sun 09:00-18:00 (Thu to 21:00); closed Mondays Oct-May. Open Fridays."},{"formattedValue":"D40"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"15:00-15:30"},{"formattedValue":"D44"},{"formattedValue":"Hofburg & Heldenplatz walk 🏰"},{"formattedValue":"Walk through the courtyards of the Hofburg, the Habsburgs' winter palace, and across Heldenplatz (Heroes' Square)."},{"formattedValue":"Free to walk through."},{"formattedValue":"D44"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"15:30-16:45"},{"formattedValue":"D46"},{"formattedValue":"Rathausplatz Christmas Market 🎄⭐"},{"formattedValue":"Wiener Christkindlmarkt in front of the illuminated City Hall - Vienna's largest and most famous market, with an ice-skating area."},{"formattedValue":"13.11-26.12, daily 10:00-22:00."},{"formattedValue":"D46"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"16:45-17:45"},{"formattedValue":"D51"},{"formattedValue":"Hotel – change for the Therme 🏨"},{"formattedValue":"Back at the hotel to rest and pack swimwear for the Therme."},{"formattedValue":"Towels and bathrobes can be rented at the Therme."},{"formattedValue":"D51"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"17:45-18:15"},{"formattedValue":"D55"},{"formattedValue":"To Therme Wien 🚇"},{"formattedValue":"Ride out to the Oberlaa spa district."},{"formattedValue":"U1 Karlsplatz -> Oberlaa (direct), then ~5 min walk. ~25 min total."},{"formattedValue":"D55"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"18:15-21:45"},{"formattedValue":"D57"},{"formattedValue":"Therme Wien ♨️"},{"formattedValue":"Vienna's big modern thermal spa: indoor and outdoor thermal pools, sauna world and relaxation areas. Replaces the opera evening."},{"formattedValue":"Daily 09:00-22:00. Day ticket ~€31. Bring swimwear."},{"formattedValue":"D57"}]},{"values":[{"formattedValue":"Fri"},{"formattedValue":"27-Nov"},{"formattedValue":"21:45-22:15"},{"formattedValue":"D71"},{"formattedValue":"Back to hotel 🏨"},{"formattedValue":"Return to the hotel."},{},{"formattedValue":"D71"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"08:30-09:30"},{"formattedValue":"E18"},{"formattedValue":"Breakfast at Café Sperl ☕"},{"formattedValue":"Classic 1880 Viennese coffeehouse with billiard tables and newspapers; appeared in 'Before Sunrise'. Try the Sperl-Torte."},{"formattedValue":"Mon-Sat 07:00-22:00."},{"formattedValue":"E18"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"09:30-10:15"},{"formattedValue":"E22"},{"formattedValue":"Naschmarkt 🥙"},{"formattedValue":"Vienna's best-known food market: produce stalls, international food and restaurants. Right next to the hotel; a morning stroll before the Riding School."},{"formattedValue":"Mon-Sat; quieter in the morning."},{"formattedValue":"E22"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"10:15-10:45"},{"formattedValue":"E25"},{"formattedValue":"Walk to the Hofburg 🚶"},{"formattedValue":"Walk from Naschmarkt past the Opera and Albertina to Michaelerplatz."},{"formattedValue":"~20 min. Be at the entrance by ~10:40."},{"formattedValue":"E25"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"10:45-12:15"},{"formattedValue":"E27"},{"formattedValue":"Spanish Riding School 🐴"},{"formattedValue":"The famous Lipizzaner stallions performing classical dressage in the Baroque Winter Riding School of the Hofburg - a 450-year-old tradition."},{"formattedValue":"Sat 28.11, 11:00 performance (~70 min). Book seats in advance; be seated by ~10:50."},{"formattedValue":"E27"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"12:15-13:15"},{"formattedValue":"E33"},{"formattedValue":"Lunch at Demel 🍰"},{"formattedValue":"Historic former imperial court confectioner on Kohlmarkt (since 1786) - cakes, strudel and light lunch."},{"formattedValue":"2 min walk from Michaelerplatz. Expect a short queue."},{"formattedValue":"E33"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"13:15-13:45"},{"formattedValue":"E37"},{"formattedValue":"Walk via Opera; Secession (outside) 🏛️"},{"formattedValue":"Walk past the State Opera to the Vienna Secession, the Art Nouveau building with the golden leaf dome - seen from outside only."},{"formattedValue":"~18 min. Free."},{"formattedValue":"E37"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"13:45-14:30"},{"formattedValue":"E39"},{"formattedValue":"Karlskirche ⛪"},{"formattedValue":"One of Vienna's most impressive Baroque churches, with a huge dome and two triumphal columns."},{"formattedValue":"Entry fee; panorama lift inside the dome (when operating)."},{"formattedValue":"E39"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"14:30-15:15"},{"formattedValue":"E42"},{"formattedValue":"Karlsplatz Christmas Market 🎄⭐"},{"formattedValue":"Art Advent: an arts-and-crafts market in front of Karlskirche with handmade products and organic food."},{"formattedValue":"13.11-23.12, daily 12:00-20:00 (food to 21:00)."},{"formattedValue":"E42"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"15:15-15:30"},{"formattedValue":"E45"},{"formattedValue":"Walk to Belvedere 🚶"},{"formattedValue":"Walk from Karlsplatz via Schwarzenbergplatz to the Lower Belvedere."},{"formattedValue":"~15 min."},{"formattedValue":"E45"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"15:30-16:15"},{"formattedValue":"E46"},{"formattedValue":"Belvedere gardens (Lower → Upper) 🌳"},{"formattedValue":"Formal Baroque gardens rising from the Lower to the Upper Belvedere, with views back over the city. No museum - the Christmas market is the excuse to come."},{"formattedValue":"Free. Sunset ~16:05."},{"formattedValue":"E46"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"16:15-17:00"},{"formattedValue":"E49"},{"formattedValue":"Belvedere Christmas Market 🎄⭐"},{"formattedValue":"K&K Christmas market, in 2026 moved to the top of the pond in front of the Upper Belvedere (smaller, ~35 huts); lovely at dusk with the palace lit."},{"formattedValue":"20.11-31.12, weekends 10:00-21:00."},{"formattedValue":"E49"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"17:00-17:30"},{"formattedValue":"E52"},{"formattedValue":"Walk to the ice rink 🚶"},{"formattedValue":"Walk down from the Belvedere to the Wiener Eislaufverein."},{"formattedValue":"~20 min via Schwarzenbergplatz, or tram D 2 stops."},{"formattedValue":"E52"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"17:30-18:30"},{"formattedValue":"E54"},{"formattedValue":"Ice skating – Wiener Eislaufverein ⛸️"},{"formattedValue":"Wiener Eislaufverein (WEV): a huge open-air ice rink in the city centre next to the Konzerthaus, a Viennese winter tradition since 1899. Shortened to 1 hour."},{"formattedValue":"Daily 09:00-20:00 (Fri to 21:00). Adults ~€12, skate rental ~€9."},{"formattedValue":"E54"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"18:30-18:45"},{"formattedValue":"E58"},{"formattedValue":"Walk to Haus der Musik 🚶"},{"formattedValue":"Short walk from the ice rink to Seilerstätte."},{"formattedValue":"~8 min."},{"formattedValue":"E58"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"18:45-20:00"},{"formattedValue":"E59"},{"formattedValue":"Haus der Musik 🎶"},{"formattedValue":"Interactive 'sound museum': Vienna's composers, the Vienna Philharmonic, and hands-on sound experiments - including conducting a virtual orchestra that reacts to your baton."},{"formattedValue":"Seilerstätte 30, 1010. Daily 10:00-22:00. ~€19 (Vienna City Card discount)."},{"formattedValue":"E59"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"20:00-20:45"},{"formattedValue":"E64"},{"formattedValue":"Quick dinner on the way to Karlsplatz 🍽️"},{"formattedValue":"Quick dinner on the walk to Karlsplatz before the concert."},{"formattedValue":"Keep it under ~40 min; be at Karlskirche by ~20:50."},{"formattedValue":"E64"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"20:45-22:15"},{"formattedValue":"E67"},{"formattedValue":"Vivaldi – Four Seasons at Karlskirche 🎻"},{"formattedValue":"Vivaldi's 'The Four Seasons' played by Ensemble 1756 on period instruments inside the Baroque Karlskirche."},{"formattedValue":"Sat 28.11, listed at 21:00 (one site says 20:15 - check ticket). Buy online in advance. ~5 min walk to the hotel."},{"formattedValue":"E67"}]},{"values":[{"formattedValue":"Sat"},{"formattedValue":"28-Nov"},{"formattedValue":"22:15-22:30"},{"formattedValue":"E73"},{"formattedValue":"Walk to hotel 🚶"},{"formattedValue":"Walk back to the hotel."},{"formattedValue":"~7 min."},{"formattedValue":"E73"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"05:30-06:00"},{"formattedValue":"F6"},{"formattedValue":"Wake up ⏰"},{"formattedValue":"Early wake-up for the Salzburg day trip."},{},{"formattedValue":"F6"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"06:00-06:30"},{"formattedValue":"F8"},{"formattedValue":"To Wien Hbf 🚇"},{"formattedValue":"Transfer to Vienna's main station."},{"formattedValue":"U1 Karlsplatz -> Hauptbahnhof, ~15 min."},{"formattedValue":"F8"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"06:30-09:00"},{"formattedValue":"F10"},{"formattedValue":"Train Wien Hbf -> Salzburg 🚆"},{"formattedValue":"Direct ÖBB Railjet to Salzburg."},{"formattedValue":"~06:30 departure; fastest 2h22. Book on oebb.at."},{"formattedValue":"F10"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"09:00-09:30"},{"formattedValue":"F20"},{"formattedValue":"Mirabell Gardens 🌿"},{"formattedValue":"Formal Baroque gardens with statues, fountains and the classic view of the Old Town and fortress (Sound of Music location)."},{"formattedValue":"Free. Few flowers in November - keep it short."},{"formattedValue":"F20"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"09:30-09:45"},{"formattedValue":"F22"},{"formattedValue":"Walk to the river & Old Town 🌉"},{"formattedValue":"Walk to the Salzach river and across Makartsteg, the love-lock footbridge, into the Old Town."},{"formattedValue":"Free."},{"formattedValue":"F22"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"09:45-11:00"},{"formattedValue":"F23"},{"formattedValue":"Getreidegasse & Mozart's Birthplace 🎼"},{"formattedValue":"Salzburg's famous medieval shopping street with wrought-iron guild signs and hidden passages; Mozart's Birthplace at No. 9 (outside, or go in)."},{"formattedValue":"Free to walk."},{"formattedValue":"F23"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"11:00-11:45"},{"formattedValue":"F28"},{"formattedValue":"Café Fürst – Mozartkugeln 🍫"},{"formattedValue":"The confectionery that invented the original Salzburger Mozartkugel in 1890 - still handmade and wrapped in silver-blue foil."},{"formattedValue":"Sun 10:00-17:00."},{"formattedValue":"F28"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"11:45-12:45"},{"formattedValue":"F31"},{"formattedValue":"Cathedral area & lunch ⛪"},{"formattedValue":"Salzburg's Baroque cathedral, where Mozart was baptized, and the squares around it; lunch nearby."},{},{"formattedValue":"F31"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"12:45-13:00"},{"formattedValue":"F35"},{"formattedValue":"Up to the fortress 🚡"},{"formattedValue":"FestungsBahn funicular up to the fortress (or ~20 min walk)."},{"formattedValue":"Funicular ticket usually includes fortress entry."},{"formattedValue":"F35"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"13:00-14:45"},{"formattedValue":"F36"},{"formattedValue":"Hohensalzburg Fortress & Advent market 🏰"},{"formattedValue":"One of the largest medieval castles in Europe (begun 1077), with museums, princely rooms and panoramic views; Advent market in the courtyard."},{"formattedValue":"Advent market Fri-Sun 11:00-19:00. Interiors/funicular cost extra."},{"formattedValue":"F36"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"15:00-16:00"},{"formattedValue":"F44"},{"formattedValue":"Stefani-Perchten 👹"},{"formattedValue":"Alpine folklore show with carved wooden masks and fur costumes - Perchten traditionally drive away the evil spirits of winter."},{"formattedValue":"Sun 29.11, 15:00, fortress courtyard (~1 h). Fee/registration unclear - call +43 662 842430-14."},{"formattedValue":"F44"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"16:00-16:15"},{"formattedValue":"F48"},{"formattedValue":"Down to the Old Town 🚡"},{"formattedValue":"Funicular down and walk to Getreidegasse."},{},{"formattedValue":"F48"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"16:15-16:45"},{"formattedValue":"F49"},{"formattedValue":"Balkan Grill – Bosna 🌭"},{"formattedValue":"Tiny takeaway window in a passage off Getreidegasse, serving the original Salzburg 'Bosna' spicy sausage sandwich since 1949."},{"formattedValue":"Daily 11:00-18:30 (official). Cash, expect a queue."},{"formattedValue":"F49"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"16:45-18:15"},{"formattedValue":"F51"},{"formattedValue":"Domplatz Christkindlmarkt & dinner 🎄⭐"},{"formattedValue":"Salzburg's main Christkindlmarkt around the cathedral and Residenzplatz, under its star-shaped lights. Dinner from the market stalls."},{"formattedValue":"19.11-1.1, Sun 09:00-20:30. Try Kasnocken, chestnuts, Bauernkrapfen."},{"formattedValue":"F51"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"18:15-18:45"},{"formattedValue":"F57"},{"formattedValue":"To the station 🚶"},{"formattedValue":"Walk or bus back to Salzburg Hbf."},{"formattedValue":"~25 min walk, ~15 min bus."},{"formattedValue":"F57"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"19:00-21:30"},{"formattedValue":"F60"},{"formattedValue":"Train to Vienna 🚆"},{"formattedValue":"Direct train back to Vienna."},{"formattedValue":"~19:00-19:30 departure, arrive ~21:30-22:00."},{"formattedValue":"F60"}]},{"values":[{"formattedValue":"Sun"},{"formattedValue":"29-Nov"},{"formattedValue":"21:30-22:00"},{"formattedValue":"F70"},{"formattedValue":"Back to hotel 🏨"},{"formattedValue":"Return to the hotel."},{},{"formattedValue":"F70"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"08:00-08:30"},{"formattedValue":"G16"},{"formattedValue":"Breakfast ☕"},{"formattedValue":"Breakfast before heading out."},{"formattedValue":"Hotel breakfast 07:00-10:00 (extra charge)."},{"formattedValue":"G16"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"08:30-09:00"},{"formattedValue":"G18"},{"formattedValue":"To Schönbrunn 🚇"},{"formattedValue":"Transfer to Schönbrunn Palace."},{"formattedValue":"U4 Kettenbrückengasse -> Schönbrunn, ~20 min."},{"formattedValue":"G18"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"09:00-10:30"},{"formattedValue":"G20"},{"formattedValue":"Schönbrunn Palace 👑"},{"formattedValue":"The Habsburgs' 1,441-room summer residence; tour of the imperial state rooms of Maria Theresa, Franz Joseph and Sisi."},{"formattedValue":"Time-slot ticket required - book the ~09:00 slot."},{"formattedValue":"G20"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"10:30-11:00"},{"formattedValue":"G26"},{"formattedValue":"Schönbrunn gardens 🌳"},{"formattedValue":"Formal palace gardens behind the palace. Gloriette viewpoint on the hill is optional."},{"formattedValue":"Free. Fountains off in winter."},{"formattedValue":"G26"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"11:00-11:45"},{"formattedValue":"G28"},{"formattedValue":"Schönbrunn Christmas Market 🎄⭐"},{"formattedValue":"Large Christmas market in the palace forecourt with crafts and Austrian food - eat something here."},{"formattedValue":"6.11-6.1, daily 10:00-21:00."},{"formattedValue":"G28"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"11:45-12:15"},{"formattedValue":"G31"},{"formattedValue":"To Freud Museum 🚇"},{"formattedValue":"Transfer to Berggasse with buffer."},{"formattedValue":"U4 Schönbrunn -> Roßauer Lände (direct), ~30 min."},{"formattedValue":"G31"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"12:15-13:30"},{"formattedValue":"G33"},{"formattedValue":"Sigmund Freud Museum 🛋️"},{"formattedValue":"Freud's home and practice at Berggasse 19 for 47 years, where psychoanalysis developed, until he fled in 1938."},{"formattedValue":"Wed-Mon 10:00-18:00, closed Tuesday."},{"formattedValue":"G33"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"13:30-14:15"},{"formattedValue":"G38"},{"formattedValue":"Lunch near Berggasse 🍽️"},{"formattedValue":"Lunch break."},{},{"formattedValue":"G38"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"14:15-14:45"},{"formattedValue":"G41"},{"formattedValue":"To BattleKart 🚇"},{"formattedValue":"Transfer to the Messe Wien area."},{"formattedValue":"U4 -> Schottenring, U2 -> Krieau, ~25 min."},{"formattedValue":"G41"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"15:00-15:45"},{"formattedValue":"G44"},{"formattedValue":"BattleKart – 2 sessions 🏎️"},{"formattedValue":"Real electric go-karts on video-game tracks projected onto the floor - rockets, power-ups and game modes, no VR headset."},{"formattedValue":"Mon from 15:00. Book online for 30.11, 15:00. Min. height 1.45 m."},{"formattedValue":"G44"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"15:45-16:00"},{"formattedValue":"G47"},{"formattedValue":"Walk to the Prater 🚶"},{"formattedValue":"Walk from BattleKart to the Wurstelprater."},{"formattedValue":"~15 min."},{"formattedValue":"G47"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"16:00-19:00"},{"formattedValue":"G48"},{"formattedValue":"Prater – rides, Giant Ferris Wheel & Winter Market 🎡"},{"formattedValue":"Vienna's historic amusement park: rides, the 1897 Giant Ferris Wheel around sunset, and the Riesenradplatz winter market. ~3 hours."},{"formattedValue":"Winter market 20.11-6.1, weekdays 12:00-22:00. Some rides close in winter / bad weather."},{"formattedValue":"G48"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"19:00-19:15"},{"formattedValue":"G60"},{"formattedValue":"To Mochi 🚇"},{"formattedValue":"Short hop to Praterstraße."},{"formattedValue":"U1 Praterstern -> Nestroyplatz, ~10 min (or ~20 min walk)."},{"formattedValue":"G60"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"19:15-20:30"},{"formattedValue":"G61"},{"formattedValue":"Dinner at Mochi 🍣"},{"formattedValue":"Popular modern Japanese restaurant (Michelin Bib Gourmand) on Praterstraße. Trimmed to ~75 min."},{"formattedValue":"Mon-Sat 11:30-22:00. Reservation needed (phone)."},{"formattedValue":"G61"}]},{"values":[{"formattedValue":"Mon"},{"formattedValue":"30-Nov"},{"formattedValue":"20:30-21:00"},{"formattedValue":"G66"},{"formattedValue":"Back to hotel 🏨"},{"formattedValue":"Return to the hotel."},{},{"formattedValue":"G66"}]},{"values":[{"formattedValue":"Tue"},{"formattedValue":"1-Dec"},{"formattedValue":"08:00-09:00"},{"formattedValue":"H16"},{"formattedValue":"Breakfast, pack & check-out 🧳"},{"formattedValue":"Breakfast, packing and check-out; leave luggage at the hotel."},{"formattedValue":"Check-out 11:00."},{"formattedValue":"H16"}]},{"values":[{"formattedValue":"Tue"},{"formattedValue":"1-Dec"},{"formattedValue":"09:30-10:30"},{"formattedValue":"H22"},{"formattedValue":"Café Landtmann ☕"},{"formattedValue":"Grand traditional Ringstrasse coffeehouse (1873) by the Burgtheater, once frequented by Freud."},{"formattedValue":"Coffee and cake."},{"formattedValue":"H22"}]},{"values":[{"formattedValue":"Tue"},{"formattedValue":"1-Dec"},{"formattedValue":"11:00-12:30"},{"formattedValue":"H28"},{"formattedValue":"Hofburg – Sisi Museum & Imperial Apartments 👑"},{"formattedValue":"Sisi Museum and the Imperial Apartments in the Hofburg, about Empress Elisabeth and Franz Joseph. Replaces the Imperial Treasury (closed Tuesdays)."},{"formattedValue":"Sisi Museum reopens after redesign 19.11. Optional - skip for a calmer morning."},{"formattedValue":"H28"}]},{"values":[{"formattedValue":"Tue"},{"formattedValue":"1-Dec"},{"formattedValue":"12:30-13:30"},{"formattedValue":"H34"},{"formattedValue":"Lunch 🍽️"},{"formattedValue":"Lunch break."},{},{"formattedValue":"H34"}]},{"values":[{"formattedValue":"Tue"},{"formattedValue":"1-Dec"},{"formattedValue":"13:30-14:45"},{"formattedValue":"H38"},{"formattedValue":"Free time in the center 🛍️"},{"formattedValue":"Free time in the center: last shopping, souvenirs or a favourite market."},{},{"formattedValue":"H38"}]},{"values":[{"formattedValue":"Tue"},{"formattedValue":"1-Dec"},{"formattedValue":"14:45-15:30"},{"formattedValue":"H43"},{"formattedValue":"Back to hotel, collect luggage 🧳"},{"formattedValue":"Back to the hotel to collect luggage."},{},{"formattedValue":"H43"}]},{"values":[{"formattedValue":"Tue"},{"formattedValue":"1-Dec"},{"formattedValue":"16:00-19:00"},{"formattedValue":"H48"},{"formattedValue":"נסיעה לשדה התעופה"},{"formattedValue":"Travel to Vienna Airport."},{"formattedValue":"Leave by 16:00. U1 -> Hbf, then Railjet/S7 (~40 min) or taxi (~25 min)."},{"formattedValue":"H48"}]},{"values":[{"formattedValue":"Tue"},{"formattedValue":"1-Dec"},{"formattedValue":"19:00-20:00"},{"formattedValue":"H60"},{"formattedValue":"שדה תעופה"},{"formattedValue":"At the airport: check-in and security."},{},{"formattedValue":"H60"}]},{"values":[{"formattedValue":"Tue"},{"formattedValue":"1-Dec"},{"formattedValue":"20:00-02:00"},{"formattedValue":"H64"},{"formattedValue":"טיסה ✈️"},{"formattedValue":"Flight home."},{"formattedValue":"20:05 departure."},{"formattedValue":"H64"}]}]}]},{"properties":{"title":"Book in advance"},"data":[{"rowData":[{"values":[{"formattedValue":"Priority"},{"formattedValue":"What"},{"formattedValue":"When"},{"formattedValue":"Where to buy"},{"formattedValue":"Approx. cost (2 ppl)"},{"formattedValue":"Done?"},{"formattedValue":"Notes"}]},{"values":[{"formattedValue":"Must"},{"formattedValue":"Spanish Riding School – performance"},{"formattedValue":"Sat 28.11, 11:00"},{"formattedValue":"srs.at","hyperlink":"https://www.srs.at/en/"},{"formattedValue":"€72 standing (2×€36); seats cost more"},{"formattedValue":"FALSE","effectiveValue":{"boolValue":true}},{"formattedValue":"You had 2 standing tickets in the cart – make sure the order went through."}]},{"values":[{"formattedValue":"Must"},{"formattedValue":"Vivaldi – Four Seasons, Karlskirche"},{"formattedValue":"Sat 28.11, 21:00 (confirm)"},{"formattedValue":"concert-vienna.info","hyperlink":"https://www.concert-vienna.info/all-concerts-vivaldi"},{},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Two sites say 21:00, one says 20:15 – check the time on your ticket."}]},{"values":[{"formattedValue":"Must"},{"formattedValue":"Train Vienna ⇄ Salzburg (return)"},{"formattedValue":"Sun 29.11, ~06:30 out / ~19:00 back"},{"formattedValue":"oebb.at","hyperlink":"https://www.oebb.at/en/"},{},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Book both legs; cheaper fares sell out first. Seat reservation recommended."}]},{"values":[{"formattedValue":"Must"},{"formattedValue":"Schönbrunn Palace – timed ticket"},{"formattedValue":"Mon 30.11, ~09:00 slot"},{"formattedValue":"schoenbrunn.at","hyperlink":"https://www.schoenbrunn.at/en/"},{},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Entry is by time slot."}]},{"values":[{"formattedValue":"Must"},{"formattedValue":"BattleKart – 2 sessions"},{"formattedValue":"Mon 30.11, 15:00"},{"formattedValue":"battlekart.com","hyperlink":"https://www.battlekart.com"},{},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Online booking only. Min. height 1.45 m."}]},{"values":[{"formattedValue":"Must"},{"formattedValue":"Mochi – dinner reservation"},{"formattedValue":"Mon 30.11, 19:15"},{"formattedValue":"mochi.at","hyperlink":"https://www.mochi.at"},{},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Reservation needed."}]},{"values":[{"formattedValue":"Recommended"},{"formattedValue":"Brot & Spiele – table"},{"formattedValue":"Thu 26.11, 19:30"},{"formattedValue":"Call ahead"},{},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Popular board game bar – ask if they hold a table for 2."}]},{"values":[{"formattedValue":"Recommended"},{"formattedValue":"Stefani-Perchten (Salzburg)"},{"formattedValue":"Sun 29.11, 15:00"},{"formattedValue":"Phone +43 662 842430-14"},{},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Fee / registration unclear – call to check."}]},{"values":[{"formattedValue":"Optional"},{"formattedValue":"Sisi Museum & Imperial Apartments"},{"formattedValue":"Tue 1.12, 11:00"},{"formattedValue":"sisimuseum-hofburg.at","hyperlink":"https://www.sisimuseum-hofburg.at/en/"},{},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Can also buy on the spot."}]},{"values":[{"formattedValue":"Optional"},{"formattedValue":"Therme Wien"},{"formattedValue":"Fri 27.11, 18:15"},{"formattedValue":"thermewien.at","hyperlink":"https://www.thermewien.at/en"},{"formattedValue":"~€62 (day ticket ~€31 pp)"},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Can buy at the door."}]},{"values":[{"formattedValue":"Optional"},{"formattedValue":"Haus der Musik"},{"formattedValue":"Sat 28.11, 18:45"},{"formattedValue":"hdm.at","hyperlink":"https://www.hdm.at/en/"},{"formattedValue":"~€38 (~€19 pp)"},{"formattedValue":"FALSE","effectiveValue":{"boolValue":false}},{"formattedValue":"Can buy at the door."}]},{"values":[{},{},{},{},{},{},{}]},{"values":[{"formattedValue":"On the spot"},{"formattedValue":"Stephansdom tower, Mozarthaus, Jewish Museum (+Judenplatz), KHM, National Library, ice rink (WEV), Salzburg fortress & funicular"},{},{},{},{},{"formattedValue":"No advance booking needed."}]}]}]}]};
+
+const LINES = [ // Wiener Linien-style line badges, one per day column
+  {b:"U1",c:"#e3000f"},{b:"U2",c:"#a862a4"},{b:"U3",c:"#ee7d00"},{b:"U4",c:"#319f49"},
+  {b:"RJ",c:"#8a1538"},{b:"U6",c:"#9d6830"},{b:"U5",c:"#008f95"},{b:"U7",c:"#5a6b7c"}];
+const CATS = { // sheet fill colour -> category
+  museum:"#d9d2e9", sight:"#c9daf8", market:"#b6d7a8", food:"#fce5cd", fun:"#f4cccc",
+  transport:"#b4a7d6", rest:"#efefef", sleep:"#ffff00", israel:"#9900ff", flight:"#674ea7",
+  arrive:"#cfe2f3", gray:"#b7b7b7", white:"#ffffff" };
+const CAT_LABEL = {museum:"Museum",sight:"Sight",market:"Market",food:"Food",fun:"Fun",transport:"Travel",
+  rest:"Rest",israel:"Home",flight:"Flight",arrive:"Arrival",other:"Plan"};
+const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+const CACHE_KEY = "vienna-guide-cache-v1", UI_KEY = "vienna-guide-ui-v1";
+
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v; else if (k === "style") n.style.cssText = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+};
+const svg = d => { const s = document.createElement("span"); s.innerHTML = d; return s.firstChild; };
+const ICON = {
+  walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M7 12l3-4 4 1 2 4M10 8l-1 5"/></svg>',
+  ride:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".6" fill="currentColor"/><circle cx="15" cy="14" r=".6" fill="currentColor"/></svg>',
+  route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+};
+
+/* ---------------------------- loading ---------------------------- */
+function apiUrl() {
+  const p = new URLSearchParams();
+  p.append("ranges", `'${CONFIG.TABS.plan}'!A1:I100`);
+  p.append("ranges", `'${CONFIG.TABS.info}'!A1:H400`);
+  p.append("ranges", `'${CONFIG.TABS.book}'!A1:G80`);
+  p.set("includeGridData", "true");
+  p.set("fields", "sheets(properties(title),merges,data(rowData(values(formattedValue,hyperlink,note,userEnteredValue/formulaValue,effectiveValue/boolValue,effectiveFormat/backgroundColor))))");
+  p.set("key", CONFIG.API_KEY);
+  return `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}?${p}`;
+}
+// The packing list is fetched on its own, so a missing or renamed Packing tab can't break the itinerary.
+function packUrl(tab = CONFIG.TABS.pack) {
+  const p = new URLSearchParams();
+  p.append("ranges", `'${tab}'!A1:H200`);
+  p.set("includeGridData", "true");
+  p.set("fields", "sheets(properties(title),data(rowData(values(formattedValue,effectiveValue/boolValue))))");
+  p.set("key", CONFIG.API_KEY);
+  return `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}?${p}`;
+}
+async function fetchPacking(tab = CONFIG.TABS.pack) {
+  try {
+    const res = await fetch(packUrl(tab), { cache: "no-store" });
+    if (!res.ok) return [];
+    return (await res.json()).sheets || [];
+  } catch { return []; }
+}
+function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch { return null; } }
+function writeCache(raw) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), raw })); } catch {} }
+function readUI() { try { return JSON.parse(localStorage.getItem(UI_KEY) || "{}"); } catch { return {}; } }
+function writeUI(v) { try { localStorage.setItem(UI_KEY, JSON.stringify(v)); } catch {} }
+
+let MODEL = null, SOURCE = null, UI = readUI(), loading = false;
+
+async function load(manual) {
+  if (loading) return; loading = true;
+  $("#refresh").classList.add("spin");
+  const hasKey = CONFIG.API_KEY && !CONFIG.API_KEY.startsWith("PASTE_");
+  try {
+    if (!hasKey) throw Object.assign(new Error("no-key"), { code: "nokey" });
+    const res = await fetch(apiUrl(), { cache: "no-store" });
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      try { const j = await res.json(); msg = j.error?.message || msg; } catch {}
+      throw Object.assign(new Error(msg), { code: res.status });
+    }
+    const raw = await res.json();
+    const [pk, qs] = await Promise.all([fetchPacking(CONFIG.TABS.pack), fetchPacking(CONFIG.TABS.quest)]);
+    raw.sheets.push(...pk, ...qs);
+    MODEL = parse(raw);
+    writeCache(raw);
+    SOURCE = { kind: "live", at: Date.now() };
+  } catch (e) {
+    const c = readCache();
+    if (c) { MODEL = parse(c.raw); SOURCE = { kind: "cache", at: c.at, err: e }; }
+    else if (SNAPSHOT) { MODEL = parse(SNAPSHOT); SOURCE = { kind: "snapshot", err: e }; }
+    else { SOURCE = { kind: "none", err: e }; }
+  } finally {
+    loading = false; $("#refresh").classList.remove("spin");
+    render(); JUMP = false;
+  }
+}
+
+/* ---------------------------- parsing ---------------------------- */
+function sheetByTitle(raw, t) { return raw.sheets.find(s => s.properties?.title === t) || null; }
+function rows(sheet) { return sheet?.data?.[0]?.rowData?.map(r => r.values || []) || []; }
+const txt = c => (c?.formattedValue ?? "").toString().trim();
+function linkOf(c) {
+  if (!c) return null;
+  if (c.hyperlink) return c.hyperlink;
+  const f = c.userEnteredValue?.formulaValue;
+  const m = f && f.match(/HYPERLINK\(\s*"([^"]+)"/i);
+  return m ? m[1] : null;
+}
+function hex(bg) {
+  if (!bg) return "#ffffff";
+  const h = v => Math.round((v ?? 0) * 255).toString(16).padStart(2, "0");
+  return "#" + h(bg.red) + h(bg.green) + h(bg.blue);
+}
+function catOf(bg) {
+  const c = hex(bg), rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+  const [r, g, b] = rgb(c); let best = "other", bd = Infinity;
+  for (const [k, v] of Object.entries(CATS)) {
+    const [R, G, B] = rgb(v), d = (r - R) ** 2 + (g - G) ** 2 + (b - B) ** 2;
+    if (d < bd) { bd = d; best = k; }
+  }
+  return bd < 900 ? best : "other";
+}
+function parseDate(s) { // "25-Nov", "1-Dec", "25/11/2026", "11/25/2026" ...
+  let m = s.match(/(\d{1,2})[-\s./]([A-Za-z]{3})/);
+  if (m) return new Date(CONFIG.YEAR, MONTHS[m[2].toLowerCase()], +m[1]);
+  m = s.match(/(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/);
+  if (m) { const a = +m[1], b = +m[2]; const [d, mo] = a > 12 ? [a, b] : b > 12 ? [b, a] : [a, b]; return new Date(CONFIG.YEAR, mo - 1, d); }
+  return null;
+}
+const fmt = mins => { const m = ((mins % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const dur = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) : ""}`;
+const dkey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+function parseNote(note) {
+  const out = { travel: null, hint: "", desc: "" };
+  if (!note) return out;
+  const lines = note.replace(/\r/g, "").split("\n");
+  let i = 0;
+  if (/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}/.test(lines[0] || "")) i = 1;
+  const head = [];
+  for (; i < lines.length && lines[i].trim() !== ""; i++) head.push(lines[i].trim());
+  const rest = lines.slice(i).join("\n").trim();
+  const m = head[0] && head[0].match(/^(Walk|Transit) from (.+?):\s*(.+)$/i);
+  if (m) { out.travel = { mode: m[1].toLowerCase() === "walk" ? "walk" : "ride", from: m[2], mins: m[3] }; out.hint = head.slice(1).join(" · "); }
+  else if (head[0] && /^same site$/i.test(head[0])) { out.travel = { same: true }; out.hint = head.slice(1).join(" · "); }
+  else if (head.length) { out.desc = head.join("\n"); }
+  out.desc = [out.desc, rest].filter(Boolean).join("\n\n");
+  return out;
+}
+
+function parse(raw) {
+  const plan = sheetByTitle(raw, CONFIG.TABS.plan);
+  if (!plan) throw new Error(`Tab "${CONFIG.TABS.plan}" not found`);
+  const g = rows(plan);
+  const span = {}; // "r,c" -> rows
+  for (const m of plan.merges || []) if (m.endColumnIndex - m.startColumnIndex === 1 || m.startRowIndex !== 2)
+    span[`${m.startRowIndex},${m.startColumnIndex}`] = m.endRowIndex - m.startRowIndex;
+  // find the first time row: first row whose column A looks like "5:00"
+  let r0 = g.findIndex(r => /^\d{1,2}:\d{2}$/.test(txt(r[0])));
+  if (r0 < 0) r0 = 3;
+  const t0 = (() => { const [h, mm] = txt(g[r0][0]).split(":").map(Number); return (h || 5) * 60 + (mm || 0); })();
+  const hotelText = txt(g[2]?.[1]);
+
+  // explanations
+  const info = {}, infoByName = {};
+  for (const r of rows(sheetByTitle(raw, CONFIG.TABS.info)).slice(1)) {
+    const cell = txt(r[3]).toUpperCase(), name = txt(r[4]);
+    const v = { what: txt(r[5]), practical: txt(r[6]) };
+    if (cell) info[cell] = v; if (name) infoByName[name] = v;
+  }
+
+  const days = [];
+  const ncol = Math.max(...g.slice(0, 2).map(r => r.length));
+  for (let c = 1; c < ncol; c++) {
+    const date = parseDate(txt(g[0]?.[c]));
+    if (!date) continue;
+    const items = [];
+    for (let r = r0; r < g.length; r++) {
+      const cell = g[r]?.[c]; const label = txt(cell);
+      if (!label) continue;
+      const rowsN = span[`${r},${c}`] || 1;
+      const start = t0 + (r - r0) * 15, end = start + rowsN * 15;
+      const cat = catOf(cell.effectiveFormat?.backgroundColor);
+      const addr = String.fromCharCode(65 + c) + (r + 1);
+      const n = parseNote(cell.note);
+      items.push({ id: `${c}-${r}`, addr, label, start, end, cat, url: linkOf(cell), ...n,
+        info: info[addr] || infoByName[label] || null });
+    }
+    const visible = items.filter(i => !["sleep", "gray", "white"].includes(i.cat));
+    if (!visible.length) continue;
+    days.push({ col: c, date, weekday: txt(g[1]?.[c]), items: visible, line: LINES[(days.length) % LINES.length] });
+  }
+
+  // bookings
+  const bk = rows(sheetByTitle(raw, CONFIG.TABS.book));
+  const head = (bk[0] || []).map(txt).map(s => s.toLowerCase());
+  const col = (...names) => head.findIndex(h => names.some(n => h.startsWith(n)));
+  const ci = { pr: col("priority"), what: col("what"), when: col("when"), where: col("where"), cost: col("approx", "cost"), done: col("done"), notes: col("notes") };
+  const bookings = bk.slice(1).map((r, i) => ({
+    row: i + 2, priority: txt(r[ci.pr]), what: txt(r[ci.what]), when: txt(r[ci.when]),
+    where: txt(r[ci.where]), whereUrl: linkOf(r[ci.where]), cost: txt(r[ci.cost]),
+    done: !!r[ci.done]?.effectiveValue?.boolValue, hasBox: r[ci.done]?.effectiveValue?.boolValue !== undefined, notes: txt(r[ci.notes]),
+  })).filter(b => b.what);
+
+  // packing list: Category | Item | <one quantity column per person> | Packed? | Notes
+  const pk = rows(sheetByTitle(raw, CONFIG.TABS.pack));
+  const ph = (pk[0] || []).map(txt), phl = ph.map(s => s.toLowerCase());
+  const pc = n => phl.findIndex(h => h.startsWith(n));
+  const pi = { cat: pc("categ"), what: pc("item"), done: pc("packed"), notes: pc("notes") };
+  const people = [];
+  if (pi.what >= 0 && pi.done > pi.what) for (let c = pi.what + 1; c < pi.done; c++) if (ph[c]) people.push({ name: ph[c], col: c });
+  const packing = pi.what < 0 ? [] : pk.slice(1).map((r, i) => ({
+    row: i + 2, cat: txt(r[pi.cat]), what: txt(r[pi.what]), notes: txt(r[pi.notes]),
+    qty: people.map(p => ({ name: p.name, v: txt(r[p.col]) })).filter(q => q.v),
+    done: !!r[pi.done]?.effectiveValue?.boolValue, hasBox: r[pi.done]?.effectiveValue?.boolValue !== undefined,
+  })).filter(x => x.what);
+
+  // quests: Day | Quest | Where | Points | Done? | Tip
+  const qr = rows(sheetByTitle(raw, CONFIG.TABS.quest));
+  const qh = (qr[0] || []).map(t => txt(t).toLowerCase()), qc = n => qh.findIndex(h => h.startsWith(n));
+  const qi = { day: qc("day"), what: qc("quest"), where: qc("where"), pts: qc("point"), done: qc("done"), tip: qc("tip") };
+  const quests = qi.what < 0 ? [] : qr.slice(1).map((r, i) => ({
+    row: i + 2, day: txt(r[qi.day]), what: txt(r[qi.what]), where: txt(r[qi.where]), tip: txt(r[qi.tip]),
+    pts: Math.round(Number(txt(r[qi.pts])) || 0),
+    done: !!r[qi.done]?.effectiveValue?.boolValue, hasBox: r[qi.done]?.effectiveValue?.boolValue !== undefined,
+  })).filter(x => x.what);
+
+  return { days, hotelText, bookings, packing, quests };
+}
+
+/* ---------------------------- time ---------------------------- */
+// Preview: add ?at=2026-11-27T14:30 to the address to see the page as it will look at that Vienna time.
+const PREVIEW_AT = (() => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2})$/.exec(new URLSearchParams(location.search).get("at") || ""); return m ? m.slice(1).map(Number) : null; })();
+function viennaNow() {
+  if (PREVIEW_AT) { const [y, mo, d, h, mi] = PREVIEW_AT; return { date: new Date(y, mo - 1, d), mins: h * 60 + mi }; }
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: CONFIG.TIMEZONE, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" })
+    .formatToParts(new Date()).map(p => [p.type, p.value]));
+  return { date: new Date(+parts.year, +parts.month - 1, +parts.day), mins: +parts.hour * 60 + +parts.minute };
+}
+// a stop belongs to "day d" even after midnight (e.g. 01:00 sleep), so compare in day-minutes
+function dayClock(day) {
+  const n = viennaNow();
+  const diff = Math.round((n.date - day.date) / 864e5);
+  return diff * 1440 + n.mins; // minutes since that day's 00:00
+}
+
+/* ---------------------------- render ---------------------------- */
+function render() {
+  renderStatus();
+  if (!MODEL) { $("#days").replaceChildren(); $("#dayview").replaceChildren(); $("#nowbox").replaceChildren(); $("#viewBook").replaceChildren(); $("#viewPack").replaceChildren(); $("#viewQuest").replaceChildren(); return; }
+  const hotel = MODEL.hotelText.split("\n")[0];
+  $("#sub").textContent = (hotel ? hotel + " · " : "") + rangeText();
+  renderDays(); renderBook(); renderPack(); renderQuests();
+  if (JUMP) jumpToNow();
+  $("#foot").replaceChildren(el("span", {}, "Edits come from the Google Sheet. Tap ", el("b", {}, "↻"), " to reload."));
+}
+function rangeText() {
+  const d = MODEL.days; if (!d.length) return "";
+  const f = x => x.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return `${f(d[0].date)} – ${f(d[d.length - 1].date)}`;
+}
+function since(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return "just now"; if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60); if (h < 48) return `${h} h ago`;
+  return new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+function renderStatus() {
+  const s = SOURCE || {}, box = $("#status"), dot = $("#syncDot");
+  dot.className = "sync-dot" + (s.kind === "live" ? " ok" : s.kind ? " stale" : "");
+  dot.title = s.kind === "live" ? "Up to date with the sheet" : "Not live";
+  const err = s.err, why = !err ? "" : err.code === "nokey" ? "No API key set in the page yet."
+    : err.code === 403 ? "Google refused the request – check the sheet is shared as “Anyone with the link” and the API key allows this site."
+    : err.code === 400 || err.code === 404 ? `Couldn't read the sheet (${err.message}). Check the sheet ID and tab names.`
+    : navigator.onLine === false ? "You're offline." : `Couldn't reach Google (${err.message}).`;
+  if (s.kind === "live" || !s.kind) { box.replaceChildren(); return; }
+  const msg = s.kind === "cache" ? [el("b", {}, "Showing the copy saved on this phone "), `(${since(s.at)}). `, why]
+    : s.kind === "snapshot" ? [el("b", {}, "Showing the built-in copy of the plan. "), why]
+    : [el("b", {}, "No plan to show yet. "), why];
+  box.replaceChildren(el("div", { class: "notice warn", role: "status" }, ...msg));
+}
+
+function pickDefaultDay() {
+  const today = viennaNow().date;
+  const i = MODEL.days.findIndex(d => dkey(d.date) === dkey(today));
+  if (i >= 0) return MODEL.days[i].col;
+  if (UI.day && MODEL.days.some(d => d.col === UI.day)) return UI.day;
+  return MODEL.days[0]?.col;
+}
+let current = null;
+function renderDays() {
+  if (current == null || !MODEL.days.some(d => d.col === current)) current = pickDefaultDay();
+  const today = dkey(viennaNow().date);
+  $("#days").replaceChildren(...MODEL.days.map(d => {
+    const isToday = dkey(d.date) === today;
+    const over = d.items.length && dayClock(d) >= Math.max(...d.items.map(i => i.end));
+    const b = el("button", { class: "day" + (isToday ? " today" : "") + (over ? " over" : ""), type: "button", "aria-selected": String(d.col === current),
+      onclick: () => { current = d.col; UI.day = d.col; writeUI(UI); renderDays(); if (isToday) scrollToNow(); else window.scrollTo(0, 0); } },
+      el("span", { class: "badge", style: `background:${d.line.c}` }, d.line.b),
+      el("span", { class: "dl" }, el("b", {}, d.date.toLocaleDateString("en-GB", { weekday: "short" }) + " " + d.date.getDate()),
+        el("span", {}, isToday ? "Today" : d.date.toLocaleDateString("en-GB", { month: "short" }))));
+    return b;
+  }));
+  stripTo(false);
+  renderDay(MODEL.days.find(d => d.col === current));
+}
+
+// Google Maps links can carry extra stops ("waypoints"); show them so a walk-through route is obvious
+function viaOf(url) {
+  try { const w = new URL(url).searchParams.get("waypoints"); return w ? w.split("|").map(x => x.split(",")[0].trim()).filter(Boolean).join(", ") : ""; } catch { return ""; }
+}
+
+/* ---------- open on today and on what's happening now ---------- */
+let JUMP = true, HIDDEN_AT = 0, LAST_INPUT = 0; // JUMP: scroll to "now" on the next render (on open / when coming back to the app)
+for (const ev of ["touchstart", "wheel", "keydown", "mousedown"]) addEventListener(ev, () => { JUMP = false; LAST_INPUT = Date.now(); }, { passive: true, capture: true });
+function todayCol() { const t = dkey(viennaNow().date); return MODEL?.days.find(d => dkey(d.date) === t)?.col ?? null; }
+// slide the day strip so the selected day is visible; atStart = put it first (past days slide off to the left)
+function stripTo(atStart) {
+  const strip = $("#days"), sel = strip.querySelector('[aria-selected="true"]'); if (!sel) return;
+  const s = strip.getBoundingClientRect(), r = sel.getBoundingClientRect();
+  if (atStart || r.left < s.left) strip.scrollLeft += r.left - s.left;
+  else if (r.right > s.right) strip.scrollLeft += r.right - s.right;
+}
+// scroll the page so the current stop (or the next one) sits just under the header
+function scrollToNow() {
+  const asked = Date.now();
+  const go = () => {
+    const list = $("#dayview .tl"); if (!list) return;
+    const target = list.querySelector("li.current") || list.querySelector("li:not(.past)");
+    if (!target || !list.querySelector("li.past")) { window.scrollTo(0, 0); return; } // nothing over yet: start at the top
+    const y = target.getBoundingClientRect().top + window.scrollY - $("header").getBoundingClientRect().height - 12;
+    window.scrollTo(0, Math.max(0, y));
+  };
+  go();
+  // the web fonts can change line heights once they arrive; line up again unless the user has started scrolling
+  document.fonts?.ready.then(() => { if (LAST_INPUT <= asked) go(); });
+}
+function jumpToNow() {
+  if (!MODEL || UI.view !== "days") return;
+  const t = todayCol(); if (t == null) return; // not a trip day
+  if (current !== t) { current = t; renderDays(); }
+  stripTo(true); scrollToNow();
+}
+
+function travelLine(it) {
+  if (!it.travel || it.travel.same) return null;
+  return el("div", { class: "conn" }, svg(it.travel.mode === "walk" ? ICON.walk : ICON.ride),
+    el("span", {}, `${it.travel.mode === "walk" ? "Walk" : "Ride"} from ${it.travel.from} · ${it.travel.mins}`));
+}
+function routeBtn(it, label) {
+  if (!it.url) return null;
+  const via = viaOf(it.url);
+  return el("a", { class: "btn", href: it.url, target: "_blank", rel: "noopener" }, svg(ICON.route), via ? `Route via ${via}` : label || "Directions");
+}
+function findBtn(it) {
+  const q = encodeURIComponent(it.label.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/gu, "").replace(/\(.*?\)/g, "").trim() + " Wien");
+  return el("a", { class: "btn ghost", href: `https://www.google.com/maps/search/?api=1&query=${q}`, target: "_blank", rel: "noopener" }, svg(ICON.pin), "On the map");
+}
+
+function renderDay(day) {
+  const box = $("#dayview"), nowbox = $("#nowbox");
+  if (!day) { box.replaceChildren(el("p", { class: "empty" }, "No days found in the sheet.")); nowbox.replaceChildren(); return; }
+  document.documentElement.style.setProperty("--line", day.line.c);
+  const clock = dayClock(day);
+  const live = clock >= 0 && clock < 1440 + 6 * 60;
+  const nowIt = live ? day.items.find(i => i.start <= clock && clock < i.end) : null;
+  const nextIt = live ? day.items.find(i => i.start > clock) : null;
+
+  // countdown / now
+  const first = MODEL.days[0].date, todayD = viennaNow().date;
+  const daysTo = Math.round((first - todayD) / 864e5);
+  if (live && (nowIt || nextIt)) {
+    nowbox.replaceChildren(el("div", { class: "now", role: "status" },
+      nowIt ? el("span", { class: "lbl" }, "Now") : null, nowIt ? el("span", { class: "val", dir: "auto" }, nowIt.label, " ", el("span", {}, "until " + fmt(nowIt.end))) : null,
+      nextIt ? el("span", { class: "lbl" }, "Next") : null, nextIt ? el("span", { class: "val", dir: "auto" }, nextIt.label, " ", el("span", {}, fmt(nextIt.start) + (nextIt.start - clock < 120 ? ` · in ${nextIt.start - clock} min` : ""))) : null));
+  } else if (daysTo > 0) {
+    nowbox.replaceChildren(el("div", { class: "notice" }, el("b", {}, `${daysTo} day${daysTo === 1 ? "" : "s"} to go. `), "On trip days this page opens on today and shows what's on now and next."));
+  } else nowbox.replaceChildren();
+
+  const head = el("div", { class: "dayhead" },
+    el("h2", {}, day.date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })),
+    el("p", {}, `${day.items.filter(i => i.cat !== "transport").length} stops`));
+
+  const list = el("ol", { class: "tl" });
+  for (const it of day.items) {
+    const past = clock >= it.end, cur = nowIt && nowIt.id === it.id;
+    const catVar = `var(--c-${it.cat in CAT_LABEL ? it.cat : "other"})`;
+    if (it.cat === "transport") {
+      list.append(el("li", { class: "leg" + (past ? " past" : "") },
+        el("div", { class: "t" }, fmt(it.start)),
+        el("span", { class: "ico", "aria-hidden": "true" }, svg(/walk/i.test(it.label) || it.travel?.mode === "walk" ? ICON.walk : ICON.ride)),
+        el("div", { class: "lg" }, el("b", { dir: "auto" }, it.label),
+          el("span", {}, it.travel?.mins ? it.travel.mins : `${it.end - it.start} min`),
+          it.url ? el("a", { href: it.url, target: "_blank", rel: "noopener" }, viaOf(it.url) ? `Directions via ${viaOf(it.url)} ›` : "Directions ›") : null,
+          it.hint ? el("span", { style: "flex-basis:100%" }, it.hint) : null,
+          it.desc ? el("span", { style: "flex-basis:100%" }, it.desc) : null)));
+      continue;
+    }
+    const open = UI.open?.[it.id] ?? cur;
+    const bodyKids = [
+      it.desc ? el("p", { dir: "auto" }, it.desc) : null,
+      it.info?.what ? el("p", {}, el("span", { class: "k" }, "What it is"), it.info.what) : null,
+      it.info?.practical ? el("p", {}, el("span", { class: "k" }, "Practical"), it.info.practical) : null,
+      it.hint ? el("p", {}, el("span", { class: "k" }, "Getting there"), it.hint) : null,
+      el("div", { class: "actions" }, routeBtn(it, it.travel?.from ? `Route from ${it.travel.from}` : "Directions"),
+        ["israel", "flight"].includes(it.cat) ? null : findBtn(it)),
+    ].filter(Boolean);
+    const bodyId = "b-" + it.id;
+    const card = el("div", { class: "card" },
+      el("button", { type: "button", "aria-expanded": String(!!open), "aria-controls": bodyId, onclick: e => {
+          UI.open = UI.open || {}; const now = !(UI.open[it.id] ?? cur); UI.open[it.id] = now; writeUI(UI);
+          e.currentTarget.setAttribute("aria-expanded", String(now)); document.getElementById(bodyId).hidden = !now; } },
+        el("div", { class: "ttl", dir: "auto" }, it.label),
+        el("div", { class: "meta" }, el("span", { class: "chip", style: `--cat:${catVar}` }, CAT_LABEL[it.cat] || "Plan"),
+          el("span", {}, dur(it.end - it.start)), past ? el("span", { class: "exp" }, "Expired") : null)),
+      travelLine(it),
+      el("div", { class: "body", id: bodyId, hidden: !open }, ...bodyKids));
+    list.append(el("li", { class: "st" + (past ? " past" : "") + (cur ? " current" : "") + (["israel", "flight"].includes(it.cat) ? " muted-row" : "") },
+      el("div", { class: "t" }, fmt(it.start), el("small", {}, fmt(it.end))),
+      el("span", { class: "dot", "aria-hidden": "true" }), card));
+  }
+  box.replaceChildren(head, list);
+}
+
+function renderBook() {
+  const b = MODEL.bookings, sec = $("#viewBook");
+  const boxes = b.filter(x => x.hasBox), done = boxes.filter(x => x.done).length;
+  const groups = [];
+  for (const x of b) { let g = groups.find(g => g.name === x.priority); if (!g) groups.push(g = { name: x.priority, items: [] }); g.items.push(x); }
+  sec.replaceChildren(...[
+    el("h2", {}, "To book"),
+    el("div", { class: "meta" }, `${done} of ${boxes.length} done · ${canWrite() ? "tap a box to tick it in the sheet" : "tick the boxes in the sheet"}`),
+    BOOK_ERR ? el("div", { class: "berr", role: "alert" }, BOOK_ERR) : null,
+    el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(boxes.length), "aria-valuenow": String(done) },
+      el("i", { style: `width:${boxes.length ? (100 * done / boxes.length) : 0}%` })),
+    ...groups.flatMap(g => [el("div", { class: "grp" }, g.name || "Other"), ...g.items.map(x =>
+      el("div", { class: "bitem" + (x.done ? " done" : "") },
+        x.hasBox ? (canWrite()
+          ? el("button", { type: "button", class: "check" + (x.pending ? " pending" : ""), role: "checkbox", "aria-checked": String(x.done),
+              "aria-label": x.what, disabled: x.pending, onclick: () => toggleBooking(x) }, x.done ? svg(ICON.check) : null)
+          : el("span", { class: "check", "aria-label": x.done ? "Done" : "Not done yet" }, x.done ? svg(ICON.check) : null)) : el("span"),
+        el("div", { style: "min-width:0" },
+          el("div", { class: "ttl" }, x.what),
+          el("div", { class: "meta" }, x.when ? el("span", {}, x.when) : null, x.cost ? el("span", {}, x.cost) : null,
+            x.whereUrl ? el("a", { href: x.whereUrl, target: "_blank", rel: "noopener" }, x.where + " ›") : x.where ? el("span", {}, x.where) : null),
+          x.notes ? el("p", {}, x.notes) : null)))])].filter(Boolean)); // replaceChildren would print null as text
+}
+
+let BOOK_ERR = "", PACK_ERR = "";
+async function writeBack(body) {
+  // text/plain keeps this a "simple" request, so the browser doesn't need a CORS preflight
+  const res = await fetch(CONFIG.WRITE_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || "Sheet refused the change");
+}
+const canWrite = () => !!CONFIG.WRITE_URL && CONFIG.WRITE_URL.includes("/exec");
+async function toggleBooking(x) {
+  if (x.pending) return;
+  const want = !x.done;
+  x.done = want; x.pending = true; BOOK_ERR = ""; renderBook();
+  try {
+    // text/plain keeps this a "simple" request, so the browser doesn't need a CORS preflight
+    const res = await fetch(CONFIG.WRITE_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ row: x.row, what: x.what, done: want }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "Sheet refused the change");
+    x.pending = false; renderBook();
+    load(); // refresh the saved copy so the change survives offline
+  } catch (e) {
+    x.done = !want; x.pending = false;
+    BOOK_ERR = `Couldn't update the sheet: ${e.message}. Try again, or tick it in the sheet.`;
+    renderBook();
+  }
+}
+
+function renderPack() {
+  const sec = $("#viewPack"), list = MODEL.packing || [];
+  if (!list.length) {
+    sec.replaceChildren(el("h2", {}, "Packing"), el("div", { class: "empty" }, `Add a "${CONFIG.TABS.pack}" tab to the sheet to see the packing list here.`));
+    return;
+  }
+  const boxes = list.filter(x => x.hasBox), done = boxes.filter(x => x.done).length, hide = !!UI.hidePacked;
+  const groups = [];
+  for (const x of list) { let g = groups.find(g => g.name === x.cat); if (!g) groups.push(g = { name: x.cat, items: [] }); g.items.push(x); }
+  const box = x => x.hasBox ? (canWrite()
+      ? el("button", { type: "button", class: "check" + (x.pending ? " pending" : ""), role: "checkbox", "aria-checked": String(x.done),
+          "aria-label": x.what, disabled: x.pending, onclick: () => togglePack(x) }, x.done ? svg(ICON.check) : null)
+      : el("span", { class: "check", "aria-label": x.done ? "Packed" : "Not packed yet" }, x.done ? svg(ICON.check) : null)) : el("span");
+  sec.replaceChildren(...[
+    el("h2", {}, "Packing"),
+    el("div", { class: "meta" }, `${done} of ${boxes.length} packed · ${canWrite() ? "tap a box to tick it in the sheet" : "tick the boxes in the sheet"}`),
+    PACK_ERR ? el("div", { class: "berr", role: "alert" }, PACK_ERR) : null,
+    el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(boxes.length), "aria-valuenow": String(done) },
+      el("i", { style: `width:${boxes.length ? (100 * done / boxes.length) : 0}%` })),
+    el("div", { class: "pk-tools" }, el("button", { type: "button", "aria-pressed": String(hide),
+      onclick: () => { UI.hidePacked = !hide; writeUI(UI); renderPack(); } }, hide ? "Show packed items" : "Hide packed items")),
+    ...groups.flatMap(g => {
+      const gb = g.items.filter(x => x.hasBox), gd = gb.filter(x => x.done).length;
+      const shown = hide ? g.items.filter(x => !x.done || x.pending) : g.items;
+      if (!shown.length) return [];
+      return [el("div", { class: "grp" }, g.name || "Other", gb.length ? el("span", { class: "n" }, `${gd}/${gb.length}`) : null),
+        ...shown.map(x => el("div", { class: "bitem" + (x.done ? " done" : "") }, box(x),
+          el("div", { style: "min-width:0" },
+            el("div", { class: "ttl" }, x.what),
+            x.qty.length ? el("div", { class: "meta" }, ...x.qty.map(q => el("span", { class: "qty" }, `${q.name} ${/^\d+$/.test(q.v) ? "×" + q.v : q.v}`))) : null,
+            x.notes ? el("p", {}, x.notes) : null)))];
+    })].filter(Boolean)); // replaceChildren would print null as text
+}
+async function togglePack(x) {
+  if (x.pending) return;
+  const want = !x.done;
+  x.done = want; x.pending = true; PACK_ERR = ""; renderPack();
+  try {
+    await writeBack({ tab: CONFIG.TABS.pack, row: x.row, what: x.what, done: want });
+    x.pending = false; renderPack();
+    load(); // refresh the saved copy so the change survives offline
+  } catch (e) {
+    x.done = !want; x.pending = false;
+    PACK_ERR = `Couldn't update the sheet: ${e.message}. Try again, or tick it in the sheet.`;
+    renderPack();
+  }
+}
+
+/* ---------------------------- quests ---------------------------- */
+let QUEST_ERR = "";
+const questDate = d => { const m = /(\d{1,2})\.(\d{1,2})/.exec(d || ""); return m ? `${+m[2]}-${+m[1]}` : ""; };
+function renderQuests() {
+  const sec = $("#viewQuest"), list = MODEL.quests || [];
+  if (!list.length) {
+    sec.replaceChildren(el("h2", {}, "Quests"), el("div", { class: "empty" }, `Add a "${CONFIG.TABS.quest}" tab to the sheet to see the quests here.`));
+    return;
+  }
+  const now = viennaNow().date, todayKey = `${now.getMonth() + 1}-${now.getDate()}`;
+  const boxes = list.filter(x => x.hasBox), done = boxes.filter(x => x.done);
+  const score = done.reduce((a, x) => a + x.pts, 0), max = boxes.reduce((a, x) => a + x.pts, 0);
+  const groups = [];
+  for (const x of list) { let g = groups.find(g => g.name === x.day); if (!g) groups.push(g = { name: x.day, items: [] }); g.items.push(x); }
+  const ti = groups.findIndex(g => questDate(g.name) === todayKey);
+  if (ti > 0) groups.unshift(...groups.splice(ti, 1)); // today's quests first
+  const hide = !!UI.hideQuestsDone;
+  const box = x => x.hasBox ? (canWrite()
+      ? el("button", { type: "button", class: "check" + (x.pending ? " pending" : ""), role: "checkbox", "aria-checked": String(x.done),
+          "aria-label": x.what, disabled: x.pending, onclick: () => toggleQuest(x) }, x.done ? svg(ICON.check) : null)
+      : el("span", { class: "check", "aria-label": x.done ? "Done" : "Not done yet" }, x.done ? svg(ICON.check) : null)) : el("span");
+  sec.replaceChildren(...[
+    el("h2", {}, "Quests"),
+    el("div", { class: "qscore" }, el("b", {}, `${score}`), el("span", {}, `of ${max} points · ${done.length}/${boxes.length} quests`)),
+    QUEST_ERR ? el("div", { class: "berr", role: "alert" }, QUEST_ERR) : null,
+    el("div", { class: "progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(max), "aria-valuenow": String(score) },
+      el("i", { style: `width:${max ? (100 * score / max) : 0}%` })),
+    el("div", { class: "pk-tools" }, el("button", { type: "button", "aria-pressed": String(hide),
+      onclick: () => { UI.hideQuestsDone = !hide; writeUI(UI); renderQuests(); } }, hide ? "Show completed" : "Hide completed")),
+    ...groups.flatMap(g => {
+      const gb = g.items.filter(x => x.hasBox), gd = gb.filter(x => x.done);
+      const gp = gd.reduce((a, x) => a + x.pts, 0), gm = gb.reduce((a, x) => a + x.pts, 0);
+      const shown = hide ? g.items.filter(x => !x.done || x.pending) : g.items;
+      const isToday = questDate(g.name) === todayKey, clear = gb.length && gd.length === gb.length;
+      return [el("div", { class: "grp qday" }, g.name || "Any day", isToday ? el("span", { class: "today" }, "Today") : null,
+          clear ? el("span", { class: "clear" }, "Day cleared!") : null, gm ? el("span", { class: "n", style: "margin-left:auto" }, `${gp}/${gm} pts`) : null),
+        ...shown.map(x => el("div", { class: "bitem" + (x.done ? " done" : "") }, box(x),
+          el("div", { style: "min-width:0" },
+            el("div", { class: "ttl" }, x.what),
+            el("div", { class: "meta" }, x.where ? el("span", {}, x.where) : null, x.pts ? el("span", { class: "pts" }, `+${x.pts} pts`) : null),
+            x.tip ? el("details", {}, el("summary", {}, "Hint"), el("p", {}, x.tip)) : null)))];
+    })].filter(Boolean)); // replaceChildren would print null as text
+}
+async function toggleQuest(x) {
+  if (x.pending) return;
+  const want = !x.done;
+  x.done = want; x.pending = true; QUEST_ERR = ""; renderQuests();
+  try {
+    await writeBack({ tab: CONFIG.TABS.quest, row: x.row, what: x.what, done: want });
+    x.pending = false; renderQuests();
+    load(); // refresh the saved copy so the change survives offline
+  } catch (e) {
+    x.done = !want; x.pending = false;
+    QUEST_ERR = `Couldn't update the sheet: ${e.message}. Try again, or tick it in the sheet.`;
+    renderQuests();
+  }
+}
+
+/* ---------------------------- phrases ---------------------------- */
+// [German, how to say it (CAPS = stress), meaning, optional text to speak instead]
+const PHRASES = [
+  ["Sound rules", "Learn these 10 and you can read almost any sign", [
+    ["ei", "\"eye\" · Drei → DRY", "Drei"],
+    ["ie", "\"ee\" · Wien → VEEN", "Wien"],
+    ["w", "\"v\" · Wollzeile → VOLL-tsy-leh", "Wollzeile"],
+    ["z", "\"ts\" · Zucker → TSOO-ker", "Zucker"],
+    ["sch", "\"sh\" · Schnitzel → SHNIT-sel", "Schnitzel"],
+    ["st- / sp- at the start", "\"sht\" / \"shp\" · Stephansdom → SHTEH-fahns-dohm", "Stephansdom"],
+    ["ß", "\"ss\" · Straße → SHTRAH-seh", "Straße"],
+    ["au", "\"ow\" · Haus → HOWSS", "Haus"],
+    ["eu / äu", "\"oy\" · Freud → FROYD", "Freud"],
+    ["v", "\"f\" · Volksgarten → FOLKS-gar-ten", "Volksgarten"],
+    ["ä / ö / ü", "ä = \"eh\"; ö, ü = \"eh\"/\"ee\" with rounded lips · Schönbrunn → SHURN-broon", "Schönbrunn"],
+  ], true],
+  ["Basics", "", [
+    ["Grüß Gott", "groos GOT", "Hello – the Austrian one, everyone says it"],
+    ["Servus", "SAIR-voos", "Hi / bye (casual)"],
+    ["Baba!", "BAH-bah", "Bye! (very Viennese, casual)"],
+    ["Danke schön", "DAHN-keh shurn", "Thank you very much"],
+    ["Bitte", "BIT-teh", "Please / you're welcome / here you go"],
+    ["Entschuldigung", "ent-SHOOL-dee-goong", "Excuse me / sorry"],
+    ["Sprechen Sie Englisch?", "SHPREH-khen zee ENG-lish", "Do you speak English?"],
+    ["Ja / Nein", "yah / nine", "Yes / no", "Ja. Nein."],
+    ["Wo ist …?", "voh ist", "Where is …?", "Wo ist der Ausgang?"],
+    ["Ich verstehe nicht", "ikh fer-SHTAY-eh nikht", "I don't understand"],
+  ]],
+  ["Restaurants, cafés & markets", "", [
+    ["Einen Tisch für zwei, bitte", "EYE-nen tish fur tsvy, BIT-teh", "A table for two, please"],
+    ["Wir haben reserviert, auf den Namen …", "veer HAH-ben reh-zer-VEERT, owf dayn NAH-men", "We have a booking under the name … (Figlmüller, Mikata)", "Wir haben reserviert, auf den Namen Oz."],
+    ["Die Speisekarte, bitte", "dee SHPY-zeh-kar-teh, BIT-teh", "The menu, please"],
+    ["Leitungswasser", "LY-toongs-vah-ser", "Tap water – free in Vienna, just ask"],
+    ["Zahlen, bitte!", "TSAH-len, BIT-teh", "The bill, please! (the normal way to ask)"],
+    ["Zusammen oder getrennt?", "tsoo-ZAH-men OH-der geh-TRENT", "Together or separate? – the waiter will ask you this"],
+    ["Mit Karte", "mit KAR-teh", "By card"],
+    ["Stimmt so", "shtimt zoh", "Keep the change – say it while paying, round up ~10%"],
+    ["Zum Mitnehmen", "tsoom MIT-nay-men", "To take away"],
+    ["Pfand", "pfahnt", "Deposit (on Christmas-market mugs)"],
+    ["Pfand zurück, bitte", "pfahnt tsoo-RUK, BIT-teh", "My deposit back, please – when you return the mug"],
+  ]],
+  ["Food & drink", "", [
+    ["Wiener Schnitzel", "VEE-ner SHNIT-sel", "Breaded veal (Figlmüller's classic is pork)"],
+    ["Erdäpfelsalat", "AIRD-ep-fel-zah-laht", "Austrian potato salad"],
+    ["Glühwein", "GLOO-vine", "Mulled wine"],
+    ["Punsch, ohne Alkohol", "poonsh, OH-neh AL-ko-hohl", "Hot punch, alcohol-free"],
+    ["Käsekrainer", "KAY-zeh-kry-ner", "Cheese-filled sausage (Bitzinger)"],
+    ["Kaiserschmarrn", "KY-zer-shmarn", "Shredded pancake with fruit compote"],
+    ["Apfelstrudel", "AHP-fel-shtroo-del", "Apple strudel"],
+    ["Sachertorte", "ZAH-kher-tor-teh", "Chocolate cake"],
+    ["Melange", "meh-LAHNZH", "Vienna's cappuccino"],
+    ["Maroni", "mah-ROH-nee", "Roasted chestnuts"],
+  ]],
+  ["Places – Vienna", "", [
+    ["Drei Kronen, Schleifmühlgasse", "dry KROH-nen, SHLYFE-mool-gah-seh", "Your hotel"],
+    ["Stephansdom", "SHTEH-fahns-dohm", "St. Stephen's Cathedral"],
+    ["Wollzeile · Graben · Kohlmarkt", "VOLL-tsy-leh · GRAH-ben · KOHL-markt", "Shopping streets (Thu)", "Wollzeile, Graben, Kohlmarkt"],
+    ["Figlmüller, Bäckerstraße", "FEE-gl-mul-er, BEK-er-shtrah-seh", "Thursday lunch"],
+    ["Judenplatz · Dorotheergasse", "YOO-den-plahts · doh-roh-TAY-er-gah-seh", "Jewish museums (Thu)", "Judenplatz, Dorotheergasse"],
+    ["Kunsthistorisches Museum", "KOONST-his-TOR-ish-es moo-ZAY-oom", "Art museum – locals say \"KHM\" (kah-hah-em)"],
+    ["Maria-Theresien-Platz", "mah-REE-ah teh-RAY-zee-en-plahts", "Square outside the KHM"],
+    ["Hofburg · Heldenplatz", "HOFE-boork · HEL-den-plahts", "Imperial palace & square", "Hofburg, Heldenplatz"],
+    ["Prunksaal", "PROONK-zahl", "National Library state hall"],
+    ["Rathausplatz", "RAHT-hows-plahts", "City Hall Christmas market"],
+    ["Volksgarten", "FOLKS-gar-ten", "Park between Hofburg and Rathaus"],
+    ["Mikata, Hohenstaufengasse", "mee-KAH-tah, HOH-en-shtow-fen-gah-seh", "Friday lunch"],
+    ["Therme Wien, Oberlaa", "TAIR-meh veen, OH-ber-lah", "The spa (U1 to Oberlaa)"],
+    ["Naschmarkt", "NAHSH-markt", "Food market"],
+    ["Spanische Hofreitschule", "SHPAH-nish-eh HOFE-ryte-shoo-leh", "Spanish Riding School"],
+    ["Karlskirche · Karlsplatz", "KARLS-keer-kheh · KARLS-plahts", "Church & Christmas market", "Karlskirche, Karlsplatz"],
+    ["Belvedere", "bel-veh-DAY-reh", "Palace & Christmas market"],
+    ["Wiener Eislaufverein", "VEE-ner ICE-lowf-fer-ine", "Ice rink"],
+    ["Haus der Musik", "hows dair moo-ZEEK", "Music museum"],
+    ["Spittelberg · Freyung · Am Hof", "SHPIT-el-bairk · FRY-oong · ahm HOFE", "Christmas markets", "Spittelberg, Freyung, Am Hof"],
+    ["Schönbrunn", "SHURN-broon", "Palace (Mon)"],
+    ["Berggasse", "BAIRK-gah-seh", "Freud Museum street"],
+    ["Schottentor", "SHOT-en-tor", "U2 station near Ebi 1"],
+    ["Krieau", "KREE-ow", "U2 stop for BattleKart"],
+    ["Prater · Riesenrad", "PRAH-ter · REE-zen-raht", "Amusement park & Ferris wheel", "Prater, Riesenrad"],
+    ["Praterstern · Praterstraße", "PRAH-ter-shtairn · PRAH-ter-shtrah-seh", "Station & street (Cucina Itameshi)", "Praterstern, Praterstraße"],
+    ["Schwedenplatz", "SHVAY-den-plahts", "U1/U4 hub by the canal"],
+    ["Mariahilfer Straße", "mah-REE-ah-hil-fer SHTRAH-seh", "Main shopping street"],
+    ["Westbahnhof · Hauptbahnhof", "VEST-bahn-hofe · HOWPT-bahn-hofe", "Train stations", "Westbahnhof, Hauptbahnhof"],
+    ["Café Landtmann", "kah-FAY LAHNT-mahn", "Tuesday coffee"],
+  ]],
+  ["Places – Salzburg", "", [
+    ["Mirabellgarten", "mee-rah-BEL-gar-ten", "Mirabell Gardens"],
+    ["Getreidegasse", "geh-TRY-deh-gah-seh", "Old-town street, Mozart's birthplace"],
+    ["Salzach · Makartsteg", "ZAHL-tsakh · MAH-kart-shtayg", "River & footbridge", "Salzach, Makartsteg"],
+    ["Festung Hohensalzburg", "FES-toong HOH-en-zahlts-boork", "The fortress"],
+    ["Festungsbahn", "FES-toongs-bahn", "Funicular up to the fortress"],
+    ["Domplatz · Christkindlmarkt", "DOHM-plahts · KRIST-kin-del-markt", "Cathedral square & Christmas market", "Domplatz, Christkindlmarkt"],
+    ["Perchten", "PAIRKH-ten", "The horned winter demons"],
+  ]],
+  ["Getting around", "", [
+    ["Nächste Station", "NEKH-steh shtah-TSYOHN", "Next stop (U-Bahn announcement)"],
+    ["Ausgang", "OWS-gahng", "Exit"],
+    ["Bahnsteig · Gleis", "BAHN-shtyke · glice", "Platform · track", "Bahnsteig, Gleis"],
+    ["Umsteigen", "OOM-shty-gen", "Change trains"],
+    ["Zug nach Salzburg", "tsook nahkh ZAHLTS-boork", "Train to Salzburg"],
+  ]],
+];
+
+const CAN_SPEAK = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+let SPEAKING = null;
+function germanVoice() {
+  const vs = CAN_SPEAK ? speechSynthesis.getVoices() : [];
+  return vs.find(v => /^de[-_]AT/i.test(v.lang)) || vs.find(v => /^de[-_]DE/i.test(v.lang) && /google|anna|helena|katja/i.test(v.name)) || vs.find(v => /^de/i.test(v.lang)) || null;
+}
+function speak(text, btn) {
+  if (!CAN_SPEAK) return;
+  speechSynthesis.cancel();
+  document.querySelectorAll(".ph .play.on").forEach(b => b.classList.remove("on"));
+  if (SPEAKING === text) { SPEAKING = null; return; } // tap again to stop
+  const u = new SpeechSynthesisUtterance(text);
+  const v = germanVoice(); if (v) u.voice = v;
+  u.lang = v?.lang || "de-AT"; u.rate = UI.slowSpeech ? 0.6 : 0.9;
+  u.onend = u.onerror = () => { btn.classList.remove("on"); SPEAKING = null; };
+  SPEAKING = text; btn.classList.add("on");
+  speechSynthesis.speak(u);
+}
+if (CAN_SPEAK) speechSynthesis.onvoiceschanged = () => renderPhrases(); // voices load late on some phones
+const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function renderPhrases() {
+  const sec = $("#viewPhr"), slow = !!UI.slowSpeech, voice = germanVoice();
+  const sayHtml = t => { const n = document.createElement("div"); n.className = "say";
+    for (const part of t.split(/(\b[A-ZÄÖÜ]{2,}\b)/)) n.append(/^[A-ZÄÖÜ]{2,}$/.test(part) ? el("b", {}, part) : part); return n; };
+  sec.replaceChildren(...[
+    el("h2", {}, "Phrases"),
+    el("p", { class: "ph-note" }, CAN_SPEAK
+      ? (voice ? `Tap 🔊 to hear it in German (${voice.name}). CAPS in the hint = the stressed part.`
+               : "Tap 🔊 to hear it. If it sounds English, add a German voice in your phone's text-to-speech settings.")
+      : "This browser can't play speech – the written hints still work."),
+    CAN_SPEAK ? el("div", { class: "pk-tools" }, el("button", { type: "button", "aria-pressed": String(slow),
+      onclick: () => { UI.slowSpeech = !slow; writeUI(UI); renderPhrases(); } }, slow ? "Slow speech: on" : "Slow speech: off")) : null,
+    ...PHRASES.flatMap(([title, sub, rows, isRules]) => [
+      el("div", { class: "grp" }, title), sub ? el("p", { class: "ph-note" }, sub) : null,
+      ...rows.map(r => {
+        const [de, say, mean, spoken] = isRules ? [r[0], r[1], "", r[2]] : r;
+        const btn = CAN_SPEAK ? el("button", { type: "button", class: "play", "aria-label": `Play: ${spoken || de}`,
+          onclick: e => speak(spoken || de, e.currentTarget) }, svg(PLAY_ICON)) : el("span");
+        return el("div", { class: "ph" }, btn,
+          el("div", {}, el("div", { class: "de", lang: isRules ? "en" : "de" }, de), sayHtml(say)),
+          mean ? el("div", { class: "mean" }, mean) : null);
+      })]),
+  ].filter(Boolean));
+}
+
+function setView(v) {
+  if (!["days", "book", "quest", "phr"].includes(v)) v = "days"; // Packing is hidden for the trip
+  for (const [k, tab, view] of [["days", "#tabDays", "#viewDays"], ["book", "#tabBook", "#viewBook"], ["pack", "#tabPack", "#viewPack"], ["quest", "#tabQuest", "#viewQuest"], ["phr", "#tabPhr", "#viewPhr"]]) {
+    $(tab).setAttribute("aria-selected", String(v === k)); $(view).hidden = v !== k;
+  }
+  UI.view = v; writeUI(UI);
+}
+$("#tabDays").onclick = () => { const was = UI.view; setView("days"); if (was !== "days") jumpToNow(); };
+$("#tabBook").onclick = () => setView("book");
+$("#tabPack").onclick = () => setView("pack");
+$("#tabPhr").onclick = () => setView("phr");
+$("#tabQuest").onclick = () => setView("quest");
+$("#refresh").onclick = () => load(true);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { HIDDEN_AT = Date.now(); return; }
+  if (HIDDEN_AT && Date.now() - HIDDEN_AT > 60e3) JUMP = true; // away for over a minute: open on "now" again
+  if (SOURCE && Date.now() - (SOURCE.at || 0) > 5 * 60e3) load();
+  else if (JUMP && MODEL) { renderDays(); jumpToNow(); JUMP = false; }
+});
+setInterval(() => { if (MODEL && !document.hidden) renderDay(MODEL.days.find(d => d.col === current)); }, 60e3);
+
+renderPhrases(); // static content, works even before the sheet loads
+setView(UI.view || "days");
+// show the saved copy instantly, then fetch fresh data
+(() => { const c = readCache(); if (c) { try { MODEL = parse(c.raw); SOURCE = { kind: "cache", at: c.at }; render(); } catch {} } })();
+load();
+</script>
+</body>
+</html>
