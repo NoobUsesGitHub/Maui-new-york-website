@@ -232,7 +232,7 @@ const CONFIG = {
   API_KEY:  "AIzaSyDi_oD0HsiTqUsUq00Vf_aURxjLnI83tl4",
   // Apps Script web app URL (ends in /exec) that lets the To book checkboxes write back to the sheet.
   // Leave empty to keep the boxes view-only.
-  WRITE_URL: "",
+  WRITE_URL: "https://script.google.com/macros/s/AKfycbxgMkxrJKwH_p0D-zZCVW9SPmZ0KwmerGw9zitoN7BFoj_r3Tjfb3haWQ8mVXSJmXmO/exec",
   TABS: { plan: "Trip plan", info: "Explanations", book: "Book in advance", pack: "Packing", quest: "Quests" },
   YEAR: 2027,
   // Where we are on each day. Each entry applies from its date until the next entry.
@@ -459,10 +459,12 @@ function parse(raw) {
   const head = (bk[0] || []).map(txt).map(s => s.toLowerCase());
   const col = (...names) => head.findIndex(h => names.some(n => h.startsWith(n)));
   const ci = { pr: col("priority"), what: col("what"), when: col("when"), where: col("where"), cost: col("approx", "cost"), done: col("done"), notes: col("notes") };
+  const boolCol = (rs, c) => c >= 0 && rs.some(r => r[c]?.effectiveValue?.boolValue !== undefined);
+  const bkBox = boolCol(bk.slice(1), ci.done);
   const bookings = bk.slice(1).map((r, i) => ({
     row: i + 2, priority: txt(r[ci.pr]), what: txt(r[ci.what]), when: txt(r[ci.when]),
     where: txt(r[ci.where]), whereUrl: linkOf(r[ci.where]), cost: txt(r[ci.cost]),
-    done: !!r[ci.done]?.effectiveValue?.boolValue, hasBox: r[ci.done]?.effectiveValue?.boolValue !== undefined, notes: txt(r[ci.notes]),
+    done: !!r[ci.done]?.effectiveValue?.boolValue, hasBox: bkBox || r[ci.done]?.effectiveValue?.boolValue !== undefined, notes: txt(r[ci.notes]),
   })).filter(b => b.what);
 
   // packing list: Category | Item | <one quantity column per person> | Packed? | Notes
@@ -472,20 +474,22 @@ function parse(raw) {
   const pi = { cat: pc("categ"), what: pc("item"), done: pc("packed"), notes: pc("notes") };
   const people = [];
   if (pi.what >= 0 && pi.done > pi.what) for (let c = pi.what + 1; c < pi.done; c++) if (ph[c]) people.push({ name: ph[c], col: c });
+  const pkBox = boolCol(pk.slice(1), pi.done);
   const packing = pi.what < 0 ? [] : pk.slice(1).map((r, i) => ({
     row: i + 2, cat: txt(r[pi.cat]), what: txt(r[pi.what]), notes: txt(r[pi.notes]),
     qty: people.map(p => ({ name: p.name, v: txt(r[p.col]) })).filter(q => q.v),
-    done: !!r[pi.done]?.effectiveValue?.boolValue, hasBox: r[pi.done]?.effectiveValue?.boolValue !== undefined,
+    done: !!r[pi.done]?.effectiveValue?.boolValue, hasBox: pkBox || r[pi.done]?.effectiveValue?.boolValue !== undefined,
   })).filter(x => x.what);
 
   // quests: Day | Quest | Where | Points | Done? | Tip
   const qr = rows(sheetByTitle(raw, CONFIG.TABS.quest));
   const qh = (qr[0] || []).map(t => txt(t).toLowerCase()), qc = n => qh.findIndex(h => h.startsWith(n));
   const qi = { day: qc("day"), what: qc("quest"), where: qc("where"), pts: qc("point"), done: qc("done"), tip: qc("tip") };
+  const qBox = boolCol(qr.slice(1), qi.done);
   const quests = qi.what < 0 ? [] : qr.slice(1).map((r, i) => ({
     row: i + 2, day: txt(r[qi.day]), what: txt(r[qi.what]), where: txt(r[qi.where]), tip: txt(r[qi.tip]),
     pts: Math.round(Number(txt(r[qi.pts])) || 0),
-    done: !!r[qi.done]?.effectiveValue?.boolValue, hasBox: r[qi.done]?.effectiveValue?.boolValue !== undefined,
+    done: !!r[qi.done]?.effectiveValue?.boolValue, hasBox: qBox || r[qi.done]?.effectiveValue?.boolValue !== undefined,
   })).filter(x => x.what);
 
   return { days, bookings, packing, quests };
